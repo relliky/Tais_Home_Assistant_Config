@@ -14,7 +14,7 @@ adaptive_lighting:
   min_color_temp: 2700
   max_color_temp: 4000
   sleep_brightness: 15
-  sleep_color_temp: 2200
+  sleep_color_temp: 2700
   min_sunset_time: '17:30'
   take_over_control: true
   autoreset_control_seconds: 86400
@@ -41,7 +41,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '15'
+    seconds: '9'
     trigger: time_pattern
   mode: single
   actions:
@@ -53,7 +53,7 @@ automation:
     - action: climate.set_temperature
       data:
         hvac_mode: heat
-        temperature: '{%set room_helper_entity = ''climate.ground_toilet'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va2241008640'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | float(22) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
+        temperature: '{%set room_helper_entity = ''climate.ground_toilet'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va2241008640'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
       target:
         entity_id: climate.tado_smart_radiator_thermostat_va2241008640
     - delay: 00:05:00
@@ -72,7 +72,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '30'
+    seconds: '32'
     trigger: time_pattern
   conditions:
   - condition: state
@@ -88,7 +88,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: switch.adaptive_lighting_sleep_mode_ground_toilet
       state: 'off'
@@ -202,7 +202,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: switch.adaptive_lighting_sleep_mode_ground_toilet
       state: 'off'
@@ -414,7 +414,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '47'
+    seconds: '32'
     trigger: time_pattern
   condition:
   - condition: state
@@ -514,7 +514,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '31'
+    seconds: '19'
     trigger: time_pattern
   action:
   - condition: state
@@ -830,7 +830,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /3
-    seconds: '13'
+    seconds: '42'
     trigger: time_pattern
   action:
   - choose:
@@ -1026,7 +1026,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '58'
+    seconds: '57'
     trigger: time_pattern
   action:
   - choose:
@@ -1226,17 +1226,24 @@ template:
 - sensor:
   - name: Ground Toilet Temperature Sensor
     unit_of_measurement: "\xB0C"
-    state: '{{states.sensor["a4c1387c09bd_temperature"].state | float(22) | round(1)}}'
-- sensor:
+    state: '{{states.sensor["a4c1387c09bd_temperature"].state | round(1)}}'
+- trigger:
+  - platform: state
+    entity_id: sensor.ground_toilet_temperature_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Ground Toilet Temperature Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.ground_toilet_temperature_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Ground Toilet Humidity Sensor
     unit_of_measurement: '%'
-    state: '{{states.sensor["a4c1387c09bd_humidity"].state | float(40) | round(1)}}'
+    state: '{{states.sensor["a4c1387c09bd_humidity"].state | round(1)}}'
 - binary_sensor:
   - name: Ground Toilet Occupancy Sensor Occupancy
     state: '{% if states.sensor["a4c1385ab801_no_one_duration"].state == ''unavailable'' or states.sensor["a4c1385ab801_no_one_duration"].state  == ''unknown''%}
@@ -1257,12 +1264,19 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.ground_toilet_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Ground Toilet Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.ground_toilet_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Ground Toilet Xiaomi Home Occupancy Sensor Occupancy
     state: '{% if states.sensor["linp_cn_blt_3_1kas24de8ck00_es2_no_one_duration_p_2_1079"].state == ''unavailable'' or states.sensor["linp_cn_blt_3_1kas24de8ck00_es2_no_one_duration_p_2_1079"].state  == ''unknown''%}
@@ -1283,25 +1297,39 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.ground_toilet_xiaomi_home_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Ground Toilet Xiaomi Home Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.ground_toilet_xiaomi_home_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.ground_toilet_entrance_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Ground Toilet Entrance Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.ground_toilet_entrance_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Ground Toilet Wall Button
     state: '{{states.sensor["0x00158d0005435643_action"].state}}'
 - sensor:
   - name: Ground Toilet Tado Availiabity
     unit_of_measurement: "\xB0C"
-    state: '{{states("sensor.tado_smart_radiator_thermostat_va2241008640_current_temperature") | float(22) | round(1)}}'
+    state: '{{states("sensor.tado_smart_radiator_thermostat_va2241008640_current_temperature") | round(1)}}'
 - binary_sensor:
   - name: Ground Toilet Heating Required
     state: '{% set climate = "climate.tado_smart_radiator_thermostat_va2241008640" %}{% if states(climate) == "unavailable" or states(climate) == "off" or (state_attr(climate, "temperature") <= state_attr(climate, "current_temperature"))  %}off{% else %} on{% endif %}'
@@ -1311,7 +1339,6 @@ template:
     attributes:
       value: '{% set added_device_entities = [''sensor.ground_toilet_temperature_sensor'', ''sensor.ground_toilet_temperature_sensor_battery'', ''sensor.ground_toilet_humidity_sensor'', ''binary_sensor.ground_toilet_occupancy_sensor_occupancy'', ''sensor.ground_toilet_occupancy_sensor_battery'', ''binary_sensor.ground_toilet_xiaomi_home_occupancy_sensor_occupancy'', ''sensor.ground_toilet_xiaomi_home_occupancy_sensor_battery'', ''sensor.ground_toilet_entrance_motion_sensor_battery'', ''sensor.ground_toilet_tado_availiabity'', ''binary_sensor.ground_toilet_heating_required'', ''binary_sensor.ground_toilet_entrance_motion_sensor_motion'', ''switch.ground_toilet_wall_switch_1'', ''switch.ground_toilet_wall_switch_2'', ''light.ground_toilet_ceiling_light''] %}{% set temperature_entities = [''sensor.ground_toilet_temperature_sensor''] %}{% set unavailable_states = [''unavailable'', ''unknown'', ''none'', ''''] %}{% set ns = namespace(entities=[]) %}{% for entity in added_device_entities %}{% set entity_state = states(entity) %}{% if entity_state in unavailable_states or (entity in temperature_entities and is_number(entity_state) and (as_timestamp(now()) - as_timestamp(states[entity].last_changed)) >= 10800) %}{% set ns.entities = ns.entities + [entity] %}{% endif %}{% endfor %}{{ ns.entities | join(''\n'') }}'
 
-        '' +device %} {% endif %}{% endfor %}{{ns.unavail_devices}}'
 - binary_sensor:
   - name: Ground Toilet Low Battery
     state: '{% set state = states("sensor.ground_toilet_min_battery") %} {% if state == "unavailable" or state == "unknown" or int(state) > 20 %} off {% else%} on {% endif %}'

@@ -114,6 +114,18 @@ automation:
       entity_id: switch.0x04cf8cdf3c7ad647_channel_2
   mode: queued
   id: automation.zlb_kc_flex_wall_switch_on_postion_2_automatically_turn_on_the_wall_switch_back_when_turned_off_kitchen
+- alias: ZR-KC Reconnect Kitchen Worktop LED When unavailable-Kitchen
+  triggers:
+  - trigger: state
+    entity_id: light.kitchen_worktop_led_tuya
+    to: unavailable
+    for: 00:04:00
+  actions:
+  - action: unifi.reconnect_client
+    data:
+      device_id: 5d4612008415ae1ea9e70f675983e72e
+  - delay: 01:00:00
+  id: automation.zr_kc_reconnect_kitchen_worktop_led_when_unavailable_kitchen
 - alias: ZR-KC Reload Tuya Integration When Kitchen Worktop LED State Does Not Update-Kitchen
   triggers:
   - trigger: event
@@ -180,7 +192,7 @@ automation:
     - action: climate.set_temperature
       data:
         hvac_mode: heat
-        temperature: '{%set room_helper_entity = ''climate.kitchen'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va3767669760'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | float(22) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
+        temperature: '{%set room_helper_entity = ''climate.kitchen'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va3767669760'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
       target:
         entity_id: climate.tado_smart_radiator_thermostat_va3767669760
     - delay: 00:05:00
@@ -527,9 +539,21 @@ automation:
               entity_id: input_boolean.lamp_control_intense_light_summer_kitchen
               state: 'on'
             then:
-              service: script.do_nothing
+              alias: Turn switch.kitchen_floor_light state=on
+              if:
+              - '{{ 1 == 1 }}'
+              then:
+                service: homeassistant.turn_on
+                entity_id:
+                - switch.kitchen_floor_light
             else:
-              service: script.do_nothing
+              alias: Turn switch.kitchen_floor_light state=off
+              if:
+              - '{{ 1 == 1 }}'
+              then:
+                service: homeassistant.turn_off
+                entity_id:
+                - switch.kitchen_floor_light
           - if:
               condition: state
               entity_id: input_boolean.led_control_intense_light_summer_kitchen
@@ -594,9 +618,21 @@ automation:
                 entity_id: input_boolean.lamp_control_moderate_light_outdoor_kitchen
                 state: 'on'
               then:
-                service: script.do_nothing
+                alias: Turn switch.kitchen_floor_light state=on
+                if:
+                - '{{ 1 == 1 }}'
+                then:
+                  service: homeassistant.turn_on
+                  entity_id:
+                  - switch.kitchen_floor_light
               else:
-                service: script.do_nothing
+                alias: Turn switch.kitchen_floor_light state=off
+                if:
+                - '{{ 1 == 1 }}'
+                then:
+                  service: homeassistant.turn_off
+                  entity_id:
+                  - switch.kitchen_floor_light
             - if:
                 condition: state
                 entity_id: input_boolean.led_control_moderate_light_outdoor_kitchen
@@ -661,9 +697,21 @@ automation:
                   entity_id: input_boolean.lamp_control_low_light_outdoor_kitchen
                   state: 'on'
                 then:
-                  service: script.do_nothing
+                  alias: Turn switch.kitchen_floor_light state=on
+                  if:
+                  - '{{ 1 == 1 }}'
+                  then:
+                    service: homeassistant.turn_on
+                    entity_id:
+                    - switch.kitchen_floor_light
                 else:
-                  service: script.do_nothing
+                  alias: Turn switch.kitchen_floor_light state=off
+                  if:
+                  - '{{ 1 == 1 }}'
+                  then:
+                    service: homeassistant.turn_off
+                    entity_id:
+                    - switch.kitchen_floor_light
               - if:
                   condition: state
                   entity_id: input_boolean.led_control_low_light_outdoor_kitchen
@@ -726,9 +774,21 @@ automation:
                     entity_id: input_boolean.lamp_control_sleep_mode_kitchen
                     state: 'on'
                   then:
-                    service: script.do_nothing
+                    alias: Turn switch.kitchen_floor_light state=on
+                    if:
+                    - '{{ 1 == 1 }}'
+                    then:
+                      service: homeassistant.turn_on
+                      entity_id:
+                      - switch.kitchen_floor_light
                   else:
-                    service: script.do_nothing
+                    alias: Turn switch.kitchen_floor_light state=off
+                    if:
+                    - '{{ 1 == 1 }}'
+                    then:
+                      service: homeassistant.turn_off
+                      entity_id:
+                      - switch.kitchen_floor_light
                 - if:
                     condition: state
                     entity_id: input_boolean.led_control_sleep_mode_kitchen
@@ -797,7 +857,13 @@ automation:
             entity_id:
             - light.kitchen_ceiling_light
             - light.kitchen_dining_light
-        - service: script.do_nothing
+        - alias: Turn switch.kitchen_floor_light state=off
+          if:
+          - '{{ 1 == 1 }}'
+          then:
+            service: homeassistant.turn_off
+            entity_id:
+            - switch.kitchen_floor_light
         - alias: Turn switch.kitchen_floor_led light.kitchen_tv_led state=off
           if:
           - '{{ 1 == 1 }}'
@@ -954,7 +1020,13 @@ automation:
         - '{{ 1 == 1 }}'
         then:
         - parallel:
-          - service: script.do_nothing
+          - alias: Turn switch.kitchen_floor_light state=on
+            if:
+            - '{{ 1 == 1 }}'
+            then:
+              service: homeassistant.turn_on
+              entity_id:
+              - switch.kitchen_floor_light
           - alias: Turn light.kitchen_ceiling_light light.kitchen_dining_light state=on
             if:
             - '{{ 1 == 1 }}'
@@ -982,7 +1054,13 @@ automation:
         - '{{ 1 == 1 }}'
         then:
         - parallel:
-          - service: script.do_nothing
+          - alias: Turn switch.kitchen_floor_light state=off
+            if:
+            - '{{ 1 == 1 }}'
+            then:
+              service: homeassistant.turn_off
+              entity_id:
+              - switch.kitchen_floor_light
           - alias: Turn switch.kitchen_floor_led light.kitchen_tv_led state=off
             if:
             - '{{ 1 == 1 }}'
@@ -1018,7 +1096,13 @@ automation:
               entity_id:
               - light.kitchen_ceiling_light
               - light.kitchen_dining_light
-          - service: script.do_nothing
+          - alias: Turn switch.kitchen_floor_light state=on
+            if:
+            - '{{ 1 == 1 }}'
+            then:
+              service: homeassistant.turn_on
+              entity_id:
+              - switch.kitchen_floor_light
           - alias: Turn switch.kitchen_floor_led light.kitchen_tv_led state=on
             if:
             - '{{ 1 == 1 }}'
@@ -1057,6 +1141,7 @@ automation:
         - service: pyscript.turn_rgb_light
           data:
             light_list:
+            - switch.kitchen_floor_light
             - light.kitchen_ceiling_light
             - light.kitchen_dining_light
             - switch.kitchen_floor_led
@@ -1066,6 +1151,7 @@ automation:
         - service: pyscript.turn_rgb_light
           data:
             light_list:
+            - switch.kitchen_floor_light
             - light.kitchen_ceiling_light
             - light.kitchen_dining_light
             - switch.kitchen_floor_led
@@ -1127,7 +1213,13 @@ automation:
               entity_id:
               - light.kitchen_ceiling_light
               - light.kitchen_dining_light
-          - service: script.do_nothing
+          - alias: Turn switch.kitchen_floor_light state=off
+            if:
+            - '{{ 1 == 1 }}'
+            then:
+              service: homeassistant.turn_off
+              entity_id:
+              - switch.kitchen_floor_light
           - alias: Turn switch.kitchen_floor_led light.kitchen_tv_led state=off
             if:
             - '{{ 1 == 1 }}'
@@ -1611,6 +1703,7 @@ input_select:
     name: Kitchen Scene
     options:
     - Idle
+    - Lamp LED White
     - LED White
     - All White
     - Ceiling Light White
@@ -1805,6 +1898,9 @@ switch:
   name: TTlock Gateway Power Switch
   entities: switch.sonoff_1001e49ade_1
 - platform: group
+  name: Kitchen Floor Light
+  entities: switch.mss210_ef0f_outlet
+- platform: group
   name: Kitchen Extractor Wall Switch 1
   entities: switch.0x00158d0005210fa9_channel_1
 - platform: group
@@ -1862,11 +1958,11 @@ template:
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.front_door_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: "{% set s = states('sensor.front_door_battery_median') %}{{ s | int if s not in ['unknown', 'unavailable', ''] else 'unknown' }}"
 - sensor:
   - name: Kitchen Temperature Sensor
     unit_of_measurement: "\xB0C"
-    state: '{{states.sensor["582d34828f85_temperature"].state | float(22) | round(1)}}'
+    state: '{{states.sensor["582d34828f85_temperature"].state | round(1)}}'
 - sensor:
   - name: Kitchen Temperature Sensor Battery
     unit_of_measurement: '%'
@@ -1876,7 +1972,7 @@ template:
 - sensor:
   - name: Kitchen Humidity Sensor
     unit_of_measurement: '%'
-    state: '{{states.sensor["582d34828f85_humidity"].state | float(40) | round(1)}}'
+    state: '{{states.sensor["582d34828f85_humidity"].state | round(1)}}'
 - sensor:
   - name: Kitchen Extractor Wall Button
     state: '{{states.sensor["0x00158d0005210fa9_action"].state}}'
@@ -1952,6 +2048,202 @@ template:
     device_class: battery
     state_class: measurement
     state: '{% set s = states(''sensor.kitchen_window_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+- light:
+  - name: Kitchen Dining Light
+    unique_id: kitchen_dining_light_priority_failover
+    default_entity_id: light.kitchen_dining_light
+    availability: '{{ has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') or has_value(''light.kitchen_dining_light_yeelight'') }}'
+    state: '{% set entity = ''light.yeelink_cn_472898922_ceil30_s_2_light'' if has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') else ''light.kitchen_dining_light_yeelight'' if has_value(''light.kitchen_dining_light_yeelight'') else ''none'' %}{{ states(entity) if entity != ''none'' else ''unavailable'' }}'
+    level: '{% set entity = ''light.yeelink_cn_472898922_ceil30_s_2_light'' if has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') else ''light.kitchen_dining_light_yeelight'' if has_value(''light.kitchen_dining_light_yeelight'') else ''none'' %}{{ state_attr(entity, ''brightness'') | int(0) if entity != ''none'' else 0 }}'
+    temperature: '{% set entity = ''light.yeelink_cn_472898922_ceil30_s_2_light'' if has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') else ''light.kitchen_dining_light_yeelight'' if has_value(''light.kitchen_dining_light_yeelight'') else ''none'' %}{% set kelvin = state_attr(entity, ''color_temp_kelvin'') if entity != ''none'' else none %}{% if entity != ''none'' and state_attr(entity, ''color_temp'') is not none %}{{ state_attr(entity, ''color_temp'') }}{% elif kelvin is not none and kelvin | float(0) > 0 %}{{ (1000000 / (kelvin | float)) | int }}{% else %}{{ none }}{% endif %}'
+    min_mireds: '{% set entity = ''light.yeelink_cn_472898922_ceil30_s_2_light'' if has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') else ''light.kitchen_dining_light_yeelight'' if has_value(''light.kitchen_dining_light_yeelight'') else ''none'' %}{% set kelvin = state_attr(entity, ''max_color_temp_kelvin'') if entity != ''none'' else none %}{{ (1000000 / (kelvin | float)) | int if kelvin is not none and kelvin | float(0) > 0 else 153 }}'
+    max_mireds: '{% set entity = ''light.yeelink_cn_472898922_ceil30_s_2_light'' if has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') else ''light.kitchen_dining_light_yeelight'' if has_value(''light.kitchen_dining_light_yeelight'') else ''none'' %}{% set kelvin = state_attr(entity, ''min_color_temp_kelvin'') if entity != ''none'' else none %}{{ (1000000 / (kelvin | float)) | int if kelvin is not none and kelvin | float(0) > 0 else 370 }}'
+    effect: '{% set entity = ''light.yeelink_cn_472898922_ceil30_s_2_light'' if has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') else ''light.kitchen_dining_light_yeelight'' if has_value(''light.kitchen_dining_light_yeelight'') else ''none'' %}{{ state_attr(entity, ''effect'') if entity != ''none'' else none }}'
+    effect_list: '{% set entity = ''light.yeelink_cn_472898922_ceil30_s_2_light'' if has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') else ''light.kitchen_dining_light_yeelight'' if has_value(''light.kitchen_dining_light_yeelight'') else ''none'' %}{{ (state_attr(entity, ''effect_list'') or []) if entity != ''none'' else [] }}'
+    supports_transition: '{% set entity = ''light.yeelink_cn_472898922_ceil30_s_2_light'' if has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') else ''light.kitchen_dining_light_yeelight'' if has_value(''light.kitchen_dining_light_yeelight'') else ''none'' %}{{ entity == ''light.kitchen_dining_light_yeelight'' }}'
+    turn_on:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_472898922_ceil30_s_2_light
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.kitchen_dining_light_yeelight'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.kitchen_dining_light_yeelight
+          data:
+            transition: '{{ transition | default(0) }}'
+    turn_off:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') }}'
+        sequence:
+        - action: light.turn_off
+          target:
+            entity_id: light.yeelink_cn_472898922_ceil30_s_2_light
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.kitchen_dining_light_yeelight'') }}'
+        sequence:
+        - action: light.turn_off
+          target:
+            entity_id: light.kitchen_dining_light_yeelight
+          data:
+            transition: '{{ transition | default(0) }}'
+    set_level:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_472898922_ceil30_s_2_light
+          data:
+            brightness: '{{ brightness }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.kitchen_dining_light_yeelight'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.kitchen_dining_light_yeelight
+          data:
+            brightness: '{{ brightness }}'
+            transition: '{{ transition | default(0) }}'
+    set_temperature:
+    - if:
+      - condition: template
+        value_template: '{{ has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') }}'
+      then:
+      - if:
+        - condition: template
+          value_template: '{{ brightness is defined and brightness is not none }}'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_472898922_ceil30_s_2_light
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+            brightness: '{{ brightness }}'
+          continue_on_error: true
+        else:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_472898922_ceil30_s_2_light
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+          continue_on_error: true
+      - wait_template: '{{ (has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') and (((state_attr(''light.yeelink_cn_472898922_ceil30_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.kitchen_dining_light_yeelight'') and (((state_attr(''light.kitchen_dining_light_yeelight'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        timeout: 00:00:03
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ (has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') and (((state_attr(''light.yeelink_cn_472898922_ceil30_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.kitchen_dining_light_yeelight'') and (((state_attr(''light.kitchen_dining_light_yeelight'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        then:
+        - stop: Color temperature confirmed
+    - if:
+      - condition: template
+        value_template: '{{ has_value(''light.kitchen_dining_light_yeelight'') }}'
+      then:
+      - if:
+        - condition: template
+          value_template: '{{ brightness is defined and brightness is not none }}'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.kitchen_dining_light_yeelight
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+            brightness: '{{ brightness }}'
+          continue_on_error: true
+        else:
+        - action: light.turn_on
+          target:
+            entity_id: light.kitchen_dining_light_yeelight
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+          continue_on_error: true
+      - wait_template: '{{ (has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') and (((state_attr(''light.yeelink_cn_472898922_ceil30_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.kitchen_dining_light_yeelight'') and (((state_attr(''light.kitchen_dining_light_yeelight'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        timeout: 00:00:03
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ (has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') and (((state_attr(''light.yeelink_cn_472898922_ceil30_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.kitchen_dining_light_yeelight'') and (((state_attr(''light.kitchen_dining_light_yeelight'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        then:
+        - stop: Color temperature confirmed
+    - stop: No available light source confirmed the requested color temperature
+      error: true
+    set_effect:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_472898922_ceil30_s_2_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_472898922_ceil30_s_2_light
+          data:
+            effect: '{{ effect }}'
+            brightness: '{{ brightness | default(omit) }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.kitchen_dining_light_yeelight'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.kitchen_dining_light_yeelight
+          data:
+            effect: '{{ effect }}'
+            brightness: '{{ brightness | default(omit) }}'
+            transition: '{{ transition | default(0) }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.lumi_cn_blt_3_1h1quuv4s4g00_bmcn01_battery_level_p_3_1
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
+  - name: Kitchen Water Leak Sensor Battery
+    unit_of_measurement: '%'
+    device_class: battery
+    state_class: measurement
+    state: '{{ trigger.to_state.state | int }}'
+- sensor:
+  - name: Kitchen Tado Availiabity
+    unit_of_measurement: "\xB0C"
+    state: '{{states("sensor.tado_smart_radiator_thermostat_va3767669760_current_temperature") | round(1)}}'
+- binary_sensor:
+  - name: Kitchen Heating Required
+    state: '{% set climate = "climate.tado_smart_radiator_thermostat_va3767669760" %}{% if states(climate) == "unavailable" or states(climate) == "off" or (state_attr(climate, "temperature") <= state_attr(climate, "current_temperature"))  %}off{% else %} on{% endif %}'
+- binary_sensor:
+  - name: Kitchen Unavailable Entities
+    state: '{% set added_device_entities =  [''sensor.front_door_lock_battery'', ''sensor.front_door_contact_battery'', ''sensor.ring_doorbell_battery'', ''sensor.kitchen_temperature_sensor'', ''sensor.kitchen_temperature_sensor_battery'', ''sensor.kitchen_humidity_sensor'', ''sensor.kitchen_extractor_wall_button'', ''sensor.kitchen_wall_button'', ''binary_sensor.rice_cooker_power'', ''binary_sensor.plate_warmer_power'', ''binary_sensor.washing_machine_power'', ''binary_sensor.dish_washer_power'', ''sensor.kitchen_dining_motion_sensor_battery'', ''sensor.kitchen_worktop_motion_sensor_battery'', ''binary_sensor.kitchen_table_occupancy_sensor_occupancy'', ''sensor.kitchen_table_occupancy_sensor_battery'', ''binary_sensor.kitchen_worktop_sensor_occupancy_sensor_occupancy'', ''sensor.kitchen_worktop_sensor_occupancy_sensor_battery'', ''sensor.kitchen_window_battery'', ''light.kitchen_dining_light'', ''sensor.kitchen_water_leak_sensor_battery'', ''sensor.kitchen_tado_availiabity'', ''binary_sensor.kitchen_heating_required'', ''binary_sensor.front_door'', ''binary_sensor.kitchen_dining_motion_sensor_motion'', ''binary_sensor.kitchen_worktop_motion_sensor_motion'', ''binary_sensor.kitchen_window'', ''binary_sensor.kitchen_water_leak_sensor'', ''switch.ttlock_gateway_power_switch'', ''switch.kitchen_floor_light'', ''switch.kitchen_extractor_wall_switch_1'', ''switch.kitchen_extractor_wall_switch_2'', ''switch.kitchen_extractor'', ''switch.kitchen_wall_switch_1'', ''switch.kitchen_wall_switch_2'', ''switch.kitchen_wall_switch_3'', ''switch.kitchen_floor_led'', ''switch.rice_cooker_switch'', ''switch.plate_warmer_switch'', ''cover.kitchen_curtain'', ''lock.front_door'', ''light.kitchen_ceiling_light'', ''light.kitchen_worktop_led''] %}{% set ns = namespace() %}{% set ns.num_unavail_devices = 0 %}{% for device in added_device_entities %}   {% if states(device) in [''unavailable'', ''unknown'', ''none''] %}      {% set ns.num_unavail_devices = ns.num_unavail_devices + 1 %}   {% endif %}{% endfor %}{% if ns.num_unavail_devices > 0%}  on  {% else %}  off {% endif %}'
+    attributes:
+      value: '{% set added_device_entities =  [''sensor.front_door_lock_battery'', ''sensor.front_door_contact_battery'', ''sensor.ring_doorbell_battery'', ''sensor.kitchen_temperature_sensor'', ''sensor.kitchen_temperature_sensor_battery'', ''sensor.kitchen_humidity_sensor'', ''sensor.kitchen_extractor_wall_button'', ''sensor.kitchen_wall_button'', ''binary_sensor.rice_cooker_power'', ''binary_sensor.plate_warmer_power'', ''binary_sensor.washing_machine_power'', ''binary_sensor.dish_washer_power'', ''sensor.kitchen_dining_motion_sensor_battery'', ''sensor.kitchen_worktop_motion_sensor_battery'', ''binary_sensor.kitchen_table_occupancy_sensor_occupancy'', ''sensor.kitchen_table_occupancy_sensor_battery'', ''binary_sensor.kitchen_worktop_sensor_occupancy_sensor_occupancy'', ''sensor.kitchen_worktop_sensor_occupancy_sensor_battery'', ''sensor.kitchen_window_battery'', ''light.kitchen_dining_light'', ''sensor.kitchen_water_leak_sensor_battery'', ''sensor.kitchen_tado_availiabity'', ''binary_sensor.kitchen_heating_required'', ''binary_sensor.front_door'', ''binary_sensor.kitchen_dining_motion_sensor_motion'', ''binary_sensor.kitchen_worktop_motion_sensor_motion'', ''binary_sensor.kitchen_window'', ''binary_sensor.kitchen_water_leak_sensor'', ''switch.ttlock_gateway_power_switch'', ''switch.kitchen_floor_light'', ''switch.kitchen_extractor_wall_switch_1'', ''switch.kitchen_extractor_wall_switch_2'', ''switch.kitchen_extractor'', ''switch.kitchen_wall_switch_1'', ''switch.kitchen_wall_switch_2'', ''switch.kitchen_wall_switch_3'', ''switch.kitchen_floor_led'', ''switch.rice_cooker_switch'', ''switch.plate_warmer_switch'', ''cover.kitchen_curtain'', ''lock.front_door'', ''light.kitchen_ceiling_light'', ''light.kitchen_worktop_led''] %}{% set ns = namespace() %}{% set ns.unavail_devices = '''' %}{% for device in added_device_entities %}   {% if states(device) in [''unavailable'', ''unknown'', ''none''] %}   {% set ns.unavail_devices = ns.unavail_devices + ''
+
+        '' +device %} {% endif %}{% endfor %}{{ns.unavail_devices}}'
+- binary_sensor:
+  - name: Kitchen Low Battery
+    state: '{% set state = states("sensor.kitchen_min_battery") %} {% if state == "unavailable" or state == "unknown" or int(state) > 20 %} off {% else%} on {% endif %}'
 - sensor:
   - name: Kitchen Water Leak Sensor Battery
     unit_of_measurement: '%'
@@ -1961,15 +2253,15 @@ template:
 - sensor:
   - name: Kitchen Tado Availiabity
     unit_of_measurement: "\xB0C"
-    state: '{{states("sensor.tado_smart_radiator_thermostat_va3767669760_current_temperature") | float(22) | round(1)}}'
+    state: '{{states("sensor.tado_smart_radiator_thermostat_va3767669760_current_temperature") | round(1)}}'
 - binary_sensor:
   - name: Kitchen Heating Required
     state: '{% set climate = "climate.tado_smart_radiator_thermostat_va3767669760" %}{% if states(climate) == "unavailable" or states(climate) == "off" or (state_attr(climate, "temperature") <= state_attr(climate, "current_temperature"))  %}off{% else %} on{% endif %}'
 - binary_sensor:
   - name: Kitchen Unavailable Entities
-    state: '{% set added_device_entities =  [''sensor.front_door_lock_battery'', ''sensor.front_door_battery'', ''sensor.kitchen_temperature_sensor'', ''sensor.kitchen_temperature_sensor_battery'', ''sensor.kitchen_humidity_sensor'', ''sensor.kitchen_extractor_wall_button'', ''sensor.kitchen_wall_button'', ''binary_sensor.rice_cooker_power'', ''binary_sensor.plate_warmer_power'', ''binary_sensor.baby_food_cooker_power'', ''binary_sensor.washing_machine_power'', ''binary_sensor.dish_washer_power'', ''sensor.kitchen_dining_motion_sensor_battery'', ''sensor.kitchen_worktop_motion_sensor_battery'', ''binary_sensor.kitchen_table_occupancy_sensor_occupancy'', ''sensor.kitchen_table_occupancy_sensor_battery'', ''sensor.kitchen_window_battery'', ''sensor.kitchen_water_leak_sensor_battery'', ''sensor.kitchen_tado_availiabity'', ''binary_sensor.kitchen_heating_required'', ''binary_sensor.front_door'', ''binary_sensor.kitchen_dining_motion_sensor_motion'', ''binary_sensor.kitchen_worktop_motion_sensor_motion'', ''binary_sensor.kitchen_window'', ''binary_sensor.kitchen_water_leak_sensor'', ''switch.ttlock_gateway_power_switch'', ''switch.kitchen_extractor_wall_switch_1'', ''switch.kitchen_extractor_wall_switch_2'', ''switch.kitchen_extractor'', ''switch.kitchen_wall_switch_1'', ''switch.kitchen_wall_switch_2'', ''switch.kitchen_wall_switch_3'', ''switch.kitchen_floor_led'', ''switch.rice_cooker_switch'', ''switch.plate_warmer_switch'', ''switch.baby_food_cooker_switch'', ''cover.kitchen_curtain'', ''lock.front_door'', ''light.kitchen_ceiling_light'', ''light.kitchen_dining_light'', ''light.kitchen_worktop_led''] %}{% set ns = namespace() %}{% set ns.num_unavail_devices = 0 %}{% for device in added_device_entities %}   {% if states(device) in [''unavailable'', ''unknown'', ''none''] %}      {% set ns.num_unavail_devices = ns.num_unavail_devices + 1 %}   {% endif %}{% endfor %}{% if ns.num_unavail_devices > 0%}  on  {% else %}  off {% endif %}'
+    state: '{% set added_device_entities =  [''sensor.front_door_lock_battery'', ''sensor.front_door_battery'', ''sensor.kitchen_temperature_sensor'', ''sensor.kitchen_temperature_sensor_battery'', ''sensor.kitchen_humidity_sensor'', ''sensor.kitchen_extractor_wall_button'', ''sensor.kitchen_wall_button'', ''binary_sensor.rice_cooker_power'', ''binary_sensor.plate_warmer_power'', ''binary_sensor.baby_food_cooker_power'', ''binary_sensor.washing_machine_power'', ''binary_sensor.dish_washer_power'', ''sensor.kitchen_dining_motion_sensor_battery'', ''sensor.kitchen_worktop_motion_sensor_battery'', ''binary_sensor.kitchen_table_occupancy_sensor_occupancy'', ''sensor.kitchen_table_occupancy_sensor_battery'', ''sensor.kitchen_window_battery'', ''sensor.kitchen_water_leak_sensor_battery'', ''sensor.kitchen_tado_availiabity'', ''binary_sensor.kitchen_heating_required'', ''binary_sensor.front_door'', ''binary_sensor.kitchen_dining_motion_sensor_motion'', ''binary_sensor.kitchen_worktop_motion_sensor_motion'', ''binary_sensor.kitchen_window'', ''binary_sensor.kitchen_water_leak_sensor'', ''switch.ttlock_gateway_power_switch'', ''switch.kitchen_floor_light'', ''switch.kitchen_extractor_wall_switch_1'', ''switch.kitchen_extractor_wall_switch_2'', ''switch.kitchen_extractor'', ''switch.kitchen_wall_switch_1'', ''switch.kitchen_wall_switch_2'', ''switch.kitchen_wall_switch_3'', ''switch.kitchen_floor_led'', ''switch.rice_cooker_switch'', ''switch.plate_warmer_switch'', ''switch.baby_food_cooker_switch'', ''cover.kitchen_curtain'', ''lock.front_door'', ''light.kitchen_ceiling_light'', ''light.kitchen_dining_light'', ''light.kitchen_worktop_led''] %}{% set ns = namespace() %}{% set ns.num_unavail_devices = 0 %}{% for device in added_device_entities %}   {% if states(device) in [''unavailable'', ''unknown'', ''none''] %}      {% set ns.num_unavail_devices = ns.num_unavail_devices + 1 %}   {% endif %}{% endfor %}{% if ns.num_unavail_devices > 0%}  on  {% else %}  off {% endif %}'
     attributes:
-      value: '{% set added_device_entities =  [''sensor.front_door_lock_battery'', ''sensor.front_door_battery'', ''sensor.kitchen_temperature_sensor'', ''sensor.kitchen_temperature_sensor_battery'', ''sensor.kitchen_humidity_sensor'', ''sensor.kitchen_extractor_wall_button'', ''sensor.kitchen_wall_button'', ''binary_sensor.rice_cooker_power'', ''binary_sensor.plate_warmer_power'', ''binary_sensor.baby_food_cooker_power'', ''binary_sensor.washing_machine_power'', ''binary_sensor.dish_washer_power'', ''sensor.kitchen_dining_motion_sensor_battery'', ''sensor.kitchen_worktop_motion_sensor_battery'', ''binary_sensor.kitchen_table_occupancy_sensor_occupancy'', ''sensor.kitchen_table_occupancy_sensor_battery'', ''sensor.kitchen_window_battery'', ''sensor.kitchen_water_leak_sensor_battery'', ''sensor.kitchen_tado_availiabity'', ''binary_sensor.kitchen_heating_required'', ''binary_sensor.front_door'', ''binary_sensor.kitchen_dining_motion_sensor_motion'', ''binary_sensor.kitchen_worktop_motion_sensor_motion'', ''binary_sensor.kitchen_window'', ''binary_sensor.kitchen_water_leak_sensor'', ''switch.ttlock_gateway_power_switch'', ''switch.kitchen_extractor_wall_switch_1'', ''switch.kitchen_extractor_wall_switch_2'', ''switch.kitchen_extractor'', ''switch.kitchen_wall_switch_1'', ''switch.kitchen_wall_switch_2'', ''switch.kitchen_wall_switch_3'', ''switch.kitchen_floor_led'', ''switch.rice_cooker_switch'', ''switch.plate_warmer_switch'', ''switch.baby_food_cooker_switch'', ''cover.kitchen_curtain'', ''lock.front_door'', ''light.kitchen_ceiling_light'', ''light.kitchen_dining_light'', ''light.kitchen_worktop_led''] %}{% set ns = namespace() %}{% set ns.unavail_devices = '''' %}{% for device in added_device_entities %}   {% if states(device) in [''unavailable'', ''unknown'', ''none''] %}   {% set ns.unavail_devices = ns.unavail_devices + ''
+      value: '{% set added_device_entities =  [''sensor.front_door_lock_battery'', ''sensor.front_door_battery'', ''sensor.kitchen_temperature_sensor'', ''sensor.kitchen_temperature_sensor_battery'', ''sensor.kitchen_humidity_sensor'', ''sensor.kitchen_extractor_wall_button'', ''sensor.kitchen_wall_button'', ''binary_sensor.rice_cooker_power'', ''binary_sensor.plate_warmer_power'', ''binary_sensor.baby_food_cooker_power'', ''binary_sensor.washing_machine_power'', ''binary_sensor.dish_washer_power'', ''sensor.kitchen_dining_motion_sensor_battery'', ''sensor.kitchen_worktop_motion_sensor_battery'', ''binary_sensor.kitchen_table_occupancy_sensor_occupancy'', ''sensor.kitchen_table_occupancy_sensor_battery'', ''sensor.kitchen_window_battery'', ''sensor.kitchen_water_leak_sensor_battery'', ''sensor.kitchen_tado_availiabity'', ''binary_sensor.kitchen_heating_required'', ''binary_sensor.front_door'', ''binary_sensor.kitchen_dining_motion_sensor_motion'', ''binary_sensor.kitchen_worktop_motion_sensor_motion'', ''binary_sensor.kitchen_window'', ''binary_sensor.kitchen_water_leak_sensor'', ''switch.ttlock_gateway_power_switch'', ''switch.kitchen_floor_light'', ''switch.kitchen_extractor_wall_switch_1'', ''switch.kitchen_extractor_wall_switch_2'', ''switch.kitchen_extractor'', ''switch.kitchen_wall_switch_1'', ''switch.kitchen_wall_switch_2'', ''switch.kitchen_wall_switch_3'', ''switch.kitchen_floor_led'', ''switch.rice_cooker_switch'', ''switch.plate_warmer_switch'', ''switch.baby_food_cooker_switch'', ''cover.kitchen_curtain'', ''lock.front_door'', ''light.kitchen_ceiling_light'', ''light.kitchen_dining_light'', ''light.kitchen_worktop_led''] %}{% set ns = namespace() %}{% set ns.unavail_devices = '''' %}{% for device in added_device_entities %}   {% if states(device) in [''unavailable'', ''unknown'', ''none''] %}   {% set ns.unavail_devices = ns.unavail_devices + ''
 
         '' +device %} {% endif %}{% endfor %}{{ns.unavail_devices}}'
 - binary_sensor:
@@ -2003,9 +2295,6 @@ light:
   name: Kitchen Ceiling Light
   entities: light.kitchen_ceiling_light_hue
 - platform: group
-  name: Kitchen Dining Light
-  entities: light.yeelink_cn_472898922_ceil30_s_2_light
-- platform: group
   name: Kitchen Worktop LED
   entities: light.kitchen_worktop_led_tuya
 group:
@@ -2033,6 +2322,7 @@ group:
     entities:
     - switch.kitchen_floor_led
     - light.kitchen_tv_led
+    - switch.kitchen_floor_light
     - light.kitchen_ceiling_light
     - light.kitchen_dining_light
   kitchen_window_group:
@@ -2089,6 +2379,7 @@ group:
     - automation.zr_kc_reconnect_vacuum_robot_when_unavailable_kitchen
     - automation.zr_kc_power_cycle_ttlock_gateway_when_lock_state_is_unknown_or_unavailable_kitchen
     - automation.zlb_kc_flex_wall_switch_on_postion_2_automatically_turn_on_the_wall_switch_back_when_turned_off_kitchen
+    - automation.zr_kc_reconnect_kitchen_worktop_led_when_unavailable_kitchen
     - automation.zr_kc_reload_tuya_integration_when_kitchen_worktop_led_state_does_not_update_kitchen
     - automation.zh_kc_set_radiator_valve_target_temperature_based_on_external_sensor_temperature_difference_kitchen
     - automation.zl_kc_curtain_states_when_no_person_present_kitchen
@@ -2125,3 +2416,7 @@ group:
     - sensor.master_room_west_side_light_sensor
     - group.kitchen_battery
     - group.kitchen_window_group
+    - input_boolean.lamp_control_intense_light_summer_kitchen
+    - input_boolean.lamp_control_moderate_light_outdoor_kitchen
+    - input_boolean.lamp_control_low_light_outdoor_kitchen
+    - input_boolean.lamp_control_sleep_mode_kitchen

@@ -997,7 +997,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '36'
+    seconds: '26'
     trigger: time_pattern
   mode: single
   actions:
@@ -1009,7 +1009,7 @@ automation:
     - action: climate.set_temperature
       data:
         hvac_mode: heat
-        temperature: '{%set room_helper_entity = ''climate.study'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va4136768512'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | float(22) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
+        temperature: '{%set room_helper_entity = ''climate.study'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va4136768512'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
       target:
         entity_id: climate.tado_smart_radiator_thermostat_va4136768512
     - delay: 00:05:00
@@ -1023,8 +1023,24 @@ automation:
   - trigger: state
     entity_id: light.e14w_1_tuya
     to: unavailable
-    for: 00:02:00
+    for: 00:05:00
+    id: entity_unavailable
+  - trigger: homeassistant
+    event: start
+    id: homeassistant_start
+  - trigger: time_pattern
+    minutes: /30
+    id: periodic_check
   actions:
+  - if:
+    - condition: trigger
+      id: homeassistant_start
+    then:
+    - delay: 00:05:00
+  - condition: state
+    entity_id: light.e14w_1_tuya
+    state: unavailable
+    for: 00:05:00
   - action: unifi.reconnect_client
     data:
       device_id: b1eb8398e1689392f398854c65d5bb37
@@ -1076,8 +1092,24 @@ automation:
   - trigger: state
     entity_id: light.e14w_2_tuya
     to: unavailable
-    for: 00:02:00
+    for: 00:05:00
+    id: entity_unavailable
+  - trigger: homeassistant
+    event: start
+    id: homeassistant_start
+  - trigger: time_pattern
+    minutes: /30
+    id: periodic_check
   actions:
+  - if:
+    - condition: trigger
+      id: homeassistant_start
+    then:
+    - delay: 00:05:00
+  - condition: state
+    entity_id: light.e14w_2_tuya
+    state: unavailable
+    for: 00:05:00
   - action: unifi.reconnect_client
     data:
       device_id: 0aa94946c833610ac68d26fbf53c20fe
@@ -1124,6 +1156,50 @@ automation:
         entry_id: 01JS6QRKXS455JGC1YW30ZC9W5
   mode: restart
   id: automation.zr_st_reload_tuya_integration_when_e14w_2_state_does_not_update_study
+- alias: ZR-ST Reload Study Ceiling Light Integration When unavailable-Study
+  triggers:
+  - trigger: state
+    entity_id: light.study_ceiling_light
+    to: unavailable
+    for: 00:10:00
+    id: entity_unavailable
+  - trigger: homeassistant
+    event: start
+    id: homeassistant_start
+  - trigger: time_pattern
+    minutes: /30
+    id: periodic_check
+  actions:
+  - if:
+    - condition: trigger
+      id: homeassistant_start
+    then:
+    - delay: 00:10:00
+  - condition: state
+    entity_id: light.study_ceiling_light
+    state: unavailable
+    for: 00:10:00
+  - if:
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: switch.study_wall_switch
+        state: 'on'
+    then:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.study_wall_switch
+    - delay: 00:00:10
+  - if:
+    - condition: state
+      entity_id: light.study_ceiling_light
+      state: unavailable
+    then:
+    - action: homeassistant.reload_config_entry
+      data:
+        entry_id: 6d680a2b57694b4cfecb3c571afe7d7c
+  mode: single
+  id: automation.zr_st_reload_study_ceiling_light_integration_when_unavailable_study
 - alias: ZL-ST Curtain States When No Person Present-Study
   id: automation.zl_st_curtain_states_when_no_person_present_study
   trigger:
@@ -1134,7 +1210,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '1'
+    seconds: '10'
     trigger: time_pattern
   conditions:
   - condition: state
@@ -1150,7 +1226,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: switch.adaptive_lighting_sleep_mode_study
       state: 'off'
@@ -1182,7 +1258,7 @@ automation:
                     entity_id:
                     - cover.study_blind
                     attribute: current_position
-                    above: 95
+                    below: 95
                   then:
                     service: cover.set_cover_position
                     data:
@@ -1249,7 +1325,7 @@ automation:
                       entity_id:
                       - cover.study_blind
                       attribute: current_position
-                      above: 95
+                      below: 95
                     then:
                       service: cover.set_cover_position
                       data:
@@ -1316,7 +1392,7 @@ automation:
                         entity_id:
                         - cover.study_blind
                         attribute: current_position
-                        above: 95
+                        below: 95
                       then:
                         service: cover.set_cover_position
                         data:
@@ -1381,7 +1457,7 @@ automation:
                           entity_id:
                           - cover.study_blind
                           attribute: current_position
-                          above: 95
+                          below: 95
                         then:
                           service: cover.set_cover_position
                           data:
@@ -1440,7 +1516,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: switch.adaptive_lighting_sleep_mode_study
       state: 'off'
@@ -1780,7 +1856,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '42'
+    seconds: '55'
     trigger: time_pattern
   condition:
   - condition: state
@@ -1896,7 +1972,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '23'
+    seconds: '15'
     trigger: time_pattern
   action:
   - condition: state
@@ -3105,7 +3181,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /3
-    seconds: '11'
+    seconds: '9'
     trigger: time_pattern
   action:
   - choose:
@@ -3301,7 +3377,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '36'
+    seconds: '41'
     trigger: time_pattern
   action:
   - choose:
@@ -3344,7 +3420,7 @@ automation:
     then:
       service: homeassistant.turn_off
       entity_id: switch.study_gateway_power_2
-  - delay: 00:00:02
+  - delay: 00:00:03
   - alias: Turn switch.study_gateway_power_2 state=on
     if:
     - '{{ 1 == 1 }}'
@@ -3357,7 +3433,7 @@ automation:
   - platform: state
     entity_id: light.master_room_drawer_led
     to: unavailable
-    for: 00:03:00
+    for: 01:00:00
   action:
   - service: script.notify_alexa_speakers_and_phones
     data:
@@ -3538,17 +3614,24 @@ template:
 - sensor:
   - name: Study Temperature Sensor
     unit_of_measurement: "\xB0C"
-    state: '{{states.sensor["xiaomi_cn_blt_3_1nu46s61t0g00_mini_temperature_p_2_1001"].state | float(22) | round(1)}}'
-- sensor:
+    state: '{{states.sensor["xiaomi_cn_blt_3_1nu46s61t0g00_mini_temperature_p_2_1001"].state | round(1)}}'
+- trigger:
+  - platform: state
+    entity_id: sensor.study_temperature_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Study Temperature Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.study_temperature_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Study Humidity Sensor
     unit_of_measurement: '%'
-    state: '{{states.sensor["xiaomi_cn_blt_3_1nu46s61t0g00_mini_relative_humidity_p_2_1002"].state | float(40) | round(1)}}'
+    state: '{{states.sensor["xiaomi_cn_blt_3_1nu46s61t0g00_mini_relative_humidity_p_2_1002"].state | round(1)}}'
 - sensor:
   - name: Study Wall Button
     state: '{{states.sensor["0x00158d00045245be_action"].state}}'
@@ -3582,12 +3665,19 @@ template:
   - name: Study Desk Button Long Press
     state: '{{ trigger.to_state.attributes[''event_type''] == ''Long Press'' }}'
     auto_off: 0.2
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.study_desk_button_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Study Desk Button Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.study_desk_button_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - trigger:
   - platform: state
     entity_id: event.de1_cn_blt_3_1q0ubuebd0802_wjwx8_customized_event_5_e_2_1097
@@ -3828,22 +3918,36 @@ template:
   - name: Study 8-Key Remote Button 8 Long Press
     state: '{{ trigger.to_state.attributes[''Customized Argument 5''] == 285542400 }}'
     auto_off: 0.2
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.study_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Study Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.study_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.study_desk_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Study Desk Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.study_desk_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Study Tado Availiabity
     unit_of_measurement: "\xB0C"
-    state: '{{states("sensor.tado_smart_radiator_thermostat_va4136768512_current_temperature") | float(22) | round(1)}}'
+    state: '{{states("sensor.tado_smart_radiator_thermostat_va4136768512_current_temperature") | round(1)}}'
 - binary_sensor:
   - name: Study Heating Required
     state: '{% set climate = "climate.tado_smart_radiator_thermostat_va4136768512" %}{% if states(climate) == "unavailable" or states(climate) == "off" or (state_attr(climate, "temperature") <= state_attr(climate, "current_temperature"))  %}off{% else %} on{% endif %}'
@@ -3853,7 +3957,6 @@ template:
     attributes:
       value: '{% set added_device_entities = [''sensor.study_temperature_sensor'', ''sensor.study_temperature_sensor_battery'', ''sensor.study_humidity_sensor'', ''binary_sensor.study_desk_button_single_click'', ''binary_sensor.study_desk_button_double_click'', ''binary_sensor.study_desk_button_long_press'', ''sensor.study_desk_button_battery'', ''binary_sensor.study_8_key_remote_button_1_single_click'', ''binary_sensor.study_8_key_remote_button_2_single_click'', ''binary_sensor.study_8_key_remote_button_3_single_click'', ''binary_sensor.study_8_key_remote_button_4_single_click'', ''binary_sensor.study_8_key_remote_button_5_single_click'', ''binary_sensor.study_8_key_remote_button_6_single_click'', ''binary_sensor.study_8_key_remote_button_7_single_click'', ''binary_sensor.study_8_key_remote_button_8_single_click'', ''binary_sensor.study_8_key_remote_button_1_double_click'', ''binary_sensor.study_8_key_remote_button_2_double_click'', ''binary_sensor.study_8_key_remote_button_3_double_click'', ''binary_sensor.study_8_key_remote_button_4_double_click'', ''binary_sensor.study_8_key_remote_button_5_double_click'', ''binary_sensor.study_8_key_remote_button_6_double_click'', ''binary_sensor.study_8_key_remote_button_7_double_click'', ''binary_sensor.study_8_key_remote_button_8_double_click'', ''binary_sensor.study_8_key_remote_button_1_long_press'', ''binary_sensor.study_8_key_remote_button_2_long_press'', ''binary_sensor.study_8_key_remote_button_3_long_press'', ''binary_sensor.study_8_key_remote_button_4_long_press'', ''binary_sensor.study_8_key_remote_button_5_long_press'', ''binary_sensor.study_8_key_remote_button_6_long_press'', ''binary_sensor.study_8_key_remote_button_7_long_press'', ''binary_sensor.study_8_key_remote_button_8_long_press'', ''sensor.study_motion_sensor_battery'', ''sensor.study_desk_motion_sensor_battery'', ''sensor.study_tado_availiabity'', ''binary_sensor.study_heating_required'', ''binary_sensor.study_motion_sensor_motion'', ''binary_sensor.study_desk_motion_sensor_motion'', ''switch.study_wall_switch'', ''switch.study_screen_light'', ''switch.study_gateway_power_2'', ''cover.study_blind'', ''light.study_lamp'', ''light.study_ceiling_light'', ''light.study_lamp_1'', ''light.study_lamp_2'', ''light.study_lamp_3''] %}{% set temperature_entities = [''sensor.study_temperature_sensor''] %}{% set unavailable_states = [''unavailable'', ''unknown'', ''none'', ''''] %}{% set ns = namespace(entities=[]) %}{% for entity in added_device_entities %}{% set entity_state = states(entity) %}{% if entity_state in unavailable_states or (entity in temperature_entities and is_number(entity_state) and (as_timestamp(now()) - as_timestamp(states[entity].last_changed)) >= 10800) %}{% set ns.entities = ns.entities + [entity] %}{% endif %}{% endfor %}{{ ns.entities | join(''\n'') }}'
 
-        '' +device %} {% endif %}{% endfor %}{{ns.unavail_devices}}'
 - binary_sensor:
   - name: Study Low Battery
     state: '{% set state = states("sensor.study_min_battery") %} {% if state == "unavailable" or state == "unknown" or int(state) > 20 %} off {% else%} on {% endif %}'
@@ -3961,6 +4064,7 @@ group:
     - automation.zr_st_reload_tuya_integration_when_e14w_1_state_does_not_update_study
     - automation.zr_st_reconnect_e14w_2_when_unavailable_study
     - automation.zr_st_reload_tuya_integration_when_e14w_2_state_does_not_update_study
+    - automation.zr_st_reload_study_ceiling_light_integration_when_unavailable_study
     - automation.zl_st_curtain_states_when_no_person_present_study
     - automation.zl_st_lights_on_if_entering_to_room_study
     - automation.zl_st_lights_off_if_no_person_study

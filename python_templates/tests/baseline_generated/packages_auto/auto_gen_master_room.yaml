@@ -7964,6 +7964,480 @@ template:
 - binary_sensor:
   - name: Master Room Low Battery
     state: '{% set state = states("sensor.master_room_min_battery") %} {% if state == "unavailable" or state == "unknown" or int(state) > 20 %} off {% else%} on {% endif %}'
+- light:
+  - name: Master Room Bed Ceiling Light
+    unique_id: master_room_bed_ceiling_light_priority_failover
+    default_entity_id: light.master_room_bed_ceiling_light
+    availability: '{{ has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') or has_value(''light.yeelink_ceiling13_40f4_light'') or has_value(''light.yeelight_ceiling13_0x1c649afe'') }}'
+    state: '{% set entity = ''light.yeelink_cn_476355326_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') else ''light.yeelink_ceiling13_40f4_light'' if has_value(''light.yeelink_ceiling13_40f4_light'') else ''light.yeelight_ceiling13_0x1c649afe'' if has_value(''light.yeelight_ceiling13_0x1c649afe'') else ''none'' %}{{ states(entity) if entity != ''none'' else ''unavailable'' }}'
+    level: '{% set entity = ''light.yeelink_cn_476355326_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') else ''light.yeelink_ceiling13_40f4_light'' if has_value(''light.yeelink_ceiling13_40f4_light'') else ''light.yeelight_ceiling13_0x1c649afe'' if has_value(''light.yeelight_ceiling13_0x1c649afe'') else ''none'' %}{{ state_attr(entity, ''brightness'') | int(0) if entity != ''none'' else 0 }}'
+    temperature: '{% set entity = ''light.yeelink_cn_476355326_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') else ''light.yeelink_ceiling13_40f4_light'' if has_value(''light.yeelink_ceiling13_40f4_light'') else ''light.yeelight_ceiling13_0x1c649afe'' if has_value(''light.yeelight_ceiling13_0x1c649afe'') else ''none'' %}{% set kelvin = state_attr(entity, ''color_temp_kelvin'') if entity != ''none'' else none %}{% if entity != ''none'' and state_attr(entity, ''color_temp'') is not none %}{{ state_attr(entity, ''color_temp'') }}{% elif kelvin is not none and kelvin | float(0) > 0 %}{{ (1000000 / (kelvin | float)) | int }}{% else %}{{ none }}{% endif %}'
+    min_mireds: '{% set entity = ''light.yeelink_cn_476355326_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') else ''light.yeelink_ceiling13_40f4_light'' if has_value(''light.yeelink_ceiling13_40f4_light'') else ''light.yeelight_ceiling13_0x1c649afe'' if has_value(''light.yeelight_ceiling13_0x1c649afe'') else ''none'' %}{% set kelvin = state_attr(entity, ''max_color_temp_kelvin'') if entity != ''none'' else none %}{{ (1000000 / (kelvin | float)) | int if kelvin is not none and kelvin | float(0) > 0 else 153 }}'
+    max_mireds: '{% set entity = ''light.yeelink_cn_476355326_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') else ''light.yeelink_ceiling13_40f4_light'' if has_value(''light.yeelink_ceiling13_40f4_light'') else ''light.yeelight_ceiling13_0x1c649afe'' if has_value(''light.yeelight_ceiling13_0x1c649afe'') else ''none'' %}{% set kelvin = state_attr(entity, ''min_color_temp_kelvin'') if entity != ''none'' else none %}{{ (1000000 / (kelvin | float)) | int if kelvin is not none and kelvin | float(0) > 0 else 370 }}'
+    effect: '{% set entity = ''light.yeelink_cn_476355326_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') else ''light.yeelink_ceiling13_40f4_light'' if has_value(''light.yeelink_ceiling13_40f4_light'') else ''light.yeelight_ceiling13_0x1c649afe'' if has_value(''light.yeelight_ceiling13_0x1c649afe'') else ''none'' %}{{ state_attr(entity, ''effect'') if entity != ''none'' else none }}'
+    effect_list: '{% set entity = ''light.yeelink_cn_476355326_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') else ''light.yeelink_ceiling13_40f4_light'' if has_value(''light.yeelink_ceiling13_40f4_light'') else ''light.yeelight_ceiling13_0x1c649afe'' if has_value(''light.yeelight_ceiling13_0x1c649afe'') else ''none'' %}{{ (state_attr(entity, ''effect_list'') or []) if entity != ''none'' else [] }}'
+    supports_transition: '{% set entity = ''light.yeelink_cn_476355326_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') else ''light.yeelink_ceiling13_40f4_light'' if has_value(''light.yeelink_ceiling13_40f4_light'') else ''light.yeelight_ceiling13_0x1c649afe'' if has_value(''light.yeelight_ceiling13_0x1c649afe'') else ''none'' %}{{ entity == ''light.yeelight_ceiling13_0x1c649afe'' }}'
+    turn_on:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_476355326_ceiling13_s_2_light
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_ceiling13_40f4_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_ceiling13_40f4_light
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelight_ceiling13_0x1c649afe'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelight_ceiling13_0x1c649afe
+          data:
+            transition: '{{ transition | default(0) }}'
+    turn_off:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') }}'
+        sequence:
+        - action: light.turn_off
+          target:
+            entity_id: light.yeelink_cn_476355326_ceiling13_s_2_light
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_ceiling13_40f4_light'') }}'
+        sequence:
+        - action: light.turn_off
+          target:
+            entity_id: light.yeelink_ceiling13_40f4_light
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelight_ceiling13_0x1c649afe'') }}'
+        sequence:
+        - action: light.turn_off
+          target:
+            entity_id: light.yeelight_ceiling13_0x1c649afe
+          data:
+            transition: '{{ transition | default(0) }}'
+    set_level:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_476355326_ceiling13_s_2_light
+          data:
+            brightness: '{{ brightness }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_ceiling13_40f4_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_ceiling13_40f4_light
+          data:
+            brightness: '{{ brightness }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelight_ceiling13_0x1c649afe'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelight_ceiling13_0x1c649afe
+          data:
+            brightness: '{{ brightness }}'
+            transition: '{{ transition | default(0) }}'
+    set_temperature:
+    - if:
+      - condition: template
+        value_template: '{{ has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') }}'
+      then:
+      - if:
+        - condition: template
+          value_template: '{{ brightness is defined and brightness is not none }}'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_476355326_ceiling13_s_2_light
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+            brightness: '{{ brightness }}'
+          continue_on_error: true
+        else:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_476355326_ceiling13_s_2_light
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+          continue_on_error: true
+      - wait_template: '{{ (has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') and (((state_attr(''light.yeelink_cn_476355326_ceiling13_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelink_ceiling13_40f4_light'') and (((state_attr(''light.yeelink_ceiling13_40f4_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelight_ceiling13_0x1c649afe'') and (((state_attr(''light.yeelight_ceiling13_0x1c649afe'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        timeout: 00:00:03
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ (has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') and (((state_attr(''light.yeelink_cn_476355326_ceiling13_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelink_ceiling13_40f4_light'') and (((state_attr(''light.yeelink_ceiling13_40f4_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelight_ceiling13_0x1c649afe'') and (((state_attr(''light.yeelight_ceiling13_0x1c649afe'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        then:
+        - stop: Color temperature confirmed
+    - if:
+      - condition: template
+        value_template: '{{ has_value(''light.yeelink_ceiling13_40f4_light'') }}'
+      then:
+      - if:
+        - condition: template
+          value_template: '{{ brightness is defined and brightness is not none }}'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_ceiling13_40f4_light
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+            brightness: '{{ brightness }}'
+          continue_on_error: true
+        else:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_ceiling13_40f4_light
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+          continue_on_error: true
+      - wait_template: '{{ (has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') and (((state_attr(''light.yeelink_cn_476355326_ceiling13_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelink_ceiling13_40f4_light'') and (((state_attr(''light.yeelink_ceiling13_40f4_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelight_ceiling13_0x1c649afe'') and (((state_attr(''light.yeelight_ceiling13_0x1c649afe'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        timeout: 00:00:03
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ (has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') and (((state_attr(''light.yeelink_cn_476355326_ceiling13_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelink_ceiling13_40f4_light'') and (((state_attr(''light.yeelink_ceiling13_40f4_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelight_ceiling13_0x1c649afe'') and (((state_attr(''light.yeelight_ceiling13_0x1c649afe'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        then:
+        - stop: Color temperature confirmed
+    - if:
+      - condition: template
+        value_template: '{{ has_value(''light.yeelight_ceiling13_0x1c649afe'') }}'
+      then:
+      - if:
+        - condition: template
+          value_template: '{{ brightness is defined and brightness is not none }}'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelight_ceiling13_0x1c649afe
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+            brightness: '{{ brightness }}'
+          continue_on_error: true
+        else:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelight_ceiling13_0x1c649afe
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+          continue_on_error: true
+      - wait_template: '{{ (has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') and (((state_attr(''light.yeelink_cn_476355326_ceiling13_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelink_ceiling13_40f4_light'') and (((state_attr(''light.yeelink_ceiling13_40f4_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelight_ceiling13_0x1c649afe'') and (((state_attr(''light.yeelight_ceiling13_0x1c649afe'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        timeout: 00:00:03
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ (has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') and (((state_attr(''light.yeelink_cn_476355326_ceiling13_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelink_ceiling13_40f4_light'') and (((state_attr(''light.yeelink_ceiling13_40f4_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelight_ceiling13_0x1c649afe'') and (((state_attr(''light.yeelight_ceiling13_0x1c649afe'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        then:
+        - stop: Color temperature confirmed
+    - stop: No available light source confirmed the requested color temperature
+      error: true
+    set_effect:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_476355326_ceiling13_s_2_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_476355326_ceiling13_s_2_light
+          data:
+            effect: '{{ effect }}'
+            brightness: '{{ brightness | default(omit) }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_ceiling13_40f4_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_ceiling13_40f4_light
+          data:
+            effect: '{{ effect }}'
+            brightness: '{{ brightness | default(omit) }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelight_ceiling13_0x1c649afe'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelight_ceiling13_0x1c649afe
+          data:
+            effect: '{{ effect }}'
+            brightness: '{{ brightness | default(omit) }}'
+            transition: '{{ transition | default(0) }}'
+- light:
+  - name: Master Room Drawer Ceiling Light
+    unique_id: master_room_drawer_ceiling_light_priority_failover
+    default_entity_id: light.master_room_drawer_ceiling_light
+    availability: '{{ has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') or has_value(''light.master_room_drawer_ceiling_light_xiaomi'') or has_value(''light.yeelight_ceiling13_0x1a674875'') }}'
+    state: '{% set entity = ''light.yeelink_cn_442976373_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') else ''light.master_room_drawer_ceiling_light_xiaomi'' if has_value(''light.master_room_drawer_ceiling_light_xiaomi'') else ''light.yeelight_ceiling13_0x1a674875'' if has_value(''light.yeelight_ceiling13_0x1a674875'') else ''none'' %}{{ states(entity) if entity != ''none'' else ''unavailable'' }}'
+    level: '{% set entity = ''light.yeelink_cn_442976373_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') else ''light.master_room_drawer_ceiling_light_xiaomi'' if has_value(''light.master_room_drawer_ceiling_light_xiaomi'') else ''light.yeelight_ceiling13_0x1a674875'' if has_value(''light.yeelight_ceiling13_0x1a674875'') else ''none'' %}{{ state_attr(entity, ''brightness'') | int(0) if entity != ''none'' else 0 }}'
+    temperature: '{% set entity = ''light.yeelink_cn_442976373_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') else ''light.master_room_drawer_ceiling_light_xiaomi'' if has_value(''light.master_room_drawer_ceiling_light_xiaomi'') else ''light.yeelight_ceiling13_0x1a674875'' if has_value(''light.yeelight_ceiling13_0x1a674875'') else ''none'' %}{% set kelvin = state_attr(entity, ''color_temp_kelvin'') if entity != ''none'' else none %}{% if entity != ''none'' and state_attr(entity, ''color_temp'') is not none %}{{ state_attr(entity, ''color_temp'') }}{% elif kelvin is not none and kelvin | float(0) > 0 %}{{ (1000000 / (kelvin | float)) | int }}{% else %}{{ none }}{% endif %}'
+    min_mireds: '{% set entity = ''light.yeelink_cn_442976373_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') else ''light.master_room_drawer_ceiling_light_xiaomi'' if has_value(''light.master_room_drawer_ceiling_light_xiaomi'') else ''light.yeelight_ceiling13_0x1a674875'' if has_value(''light.yeelight_ceiling13_0x1a674875'') else ''none'' %}{% set kelvin = state_attr(entity, ''max_color_temp_kelvin'') if entity != ''none'' else none %}{{ (1000000 / (kelvin | float)) | int if kelvin is not none and kelvin | float(0) > 0 else 153 }}'
+    max_mireds: '{% set entity = ''light.yeelink_cn_442976373_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') else ''light.master_room_drawer_ceiling_light_xiaomi'' if has_value(''light.master_room_drawer_ceiling_light_xiaomi'') else ''light.yeelight_ceiling13_0x1a674875'' if has_value(''light.yeelight_ceiling13_0x1a674875'') else ''none'' %}{% set kelvin = state_attr(entity, ''min_color_temp_kelvin'') if entity != ''none'' else none %}{{ (1000000 / (kelvin | float)) | int if kelvin is not none and kelvin | float(0) > 0 else 370 }}'
+    effect: '{% set entity = ''light.yeelink_cn_442976373_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') else ''light.master_room_drawer_ceiling_light_xiaomi'' if has_value(''light.master_room_drawer_ceiling_light_xiaomi'') else ''light.yeelight_ceiling13_0x1a674875'' if has_value(''light.yeelight_ceiling13_0x1a674875'') else ''none'' %}{{ state_attr(entity, ''effect'') if entity != ''none'' else none }}'
+    effect_list: '{% set entity = ''light.yeelink_cn_442976373_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') else ''light.master_room_drawer_ceiling_light_xiaomi'' if has_value(''light.master_room_drawer_ceiling_light_xiaomi'') else ''light.yeelight_ceiling13_0x1a674875'' if has_value(''light.yeelight_ceiling13_0x1a674875'') else ''none'' %}{{ (state_attr(entity, ''effect_list'') or []) if entity != ''none'' else [] }}'
+    supports_transition: '{% set entity = ''light.yeelink_cn_442976373_ceiling13_s_2_light'' if has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') else ''light.master_room_drawer_ceiling_light_xiaomi'' if has_value(''light.master_room_drawer_ceiling_light_xiaomi'') else ''light.yeelight_ceiling13_0x1a674875'' if has_value(''light.yeelight_ceiling13_0x1a674875'') else ''none'' %}{{ entity == ''light.yeelight_ceiling13_0x1a674875'' }}'
+    turn_on:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_442976373_ceiling13_s_2_light
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.master_room_drawer_ceiling_light_xiaomi'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.master_room_drawer_ceiling_light_xiaomi
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelight_ceiling13_0x1a674875'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelight_ceiling13_0x1a674875
+          data:
+            transition: '{{ transition | default(0) }}'
+    turn_off:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') }}'
+        sequence:
+        - action: light.turn_off
+          target:
+            entity_id: light.yeelink_cn_442976373_ceiling13_s_2_light
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.master_room_drawer_ceiling_light_xiaomi'') }}'
+        sequence:
+        - action: light.turn_off
+          target:
+            entity_id: light.master_room_drawer_ceiling_light_xiaomi
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelight_ceiling13_0x1a674875'') }}'
+        sequence:
+        - action: light.turn_off
+          target:
+            entity_id: light.yeelight_ceiling13_0x1a674875
+          data:
+            transition: '{{ transition | default(0) }}'
+    set_level:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_442976373_ceiling13_s_2_light
+          data:
+            brightness: '{{ brightness }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.master_room_drawer_ceiling_light_xiaomi'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.master_room_drawer_ceiling_light_xiaomi
+          data:
+            brightness: '{{ brightness }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelight_ceiling13_0x1a674875'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelight_ceiling13_0x1a674875
+          data:
+            brightness: '{{ brightness }}'
+            transition: '{{ transition | default(0) }}'
+    set_temperature:
+    - if:
+      - condition: template
+        value_template: '{{ has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') }}'
+      then:
+      - if:
+        - condition: template
+          value_template: '{{ brightness is defined and brightness is not none }}'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_442976373_ceiling13_s_2_light
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+            brightness: '{{ brightness }}'
+          continue_on_error: true
+        else:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_442976373_ceiling13_s_2_light
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+          continue_on_error: true
+      - wait_template: '{{ (has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') and (((state_attr(''light.yeelink_cn_442976373_ceiling13_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.master_room_drawer_ceiling_light_xiaomi'') and (((state_attr(''light.master_room_drawer_ceiling_light_xiaomi'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelight_ceiling13_0x1a674875'') and (((state_attr(''light.yeelight_ceiling13_0x1a674875'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        timeout: 00:00:03
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ (has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') and (((state_attr(''light.yeelink_cn_442976373_ceiling13_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.master_room_drawer_ceiling_light_xiaomi'') and (((state_attr(''light.master_room_drawer_ceiling_light_xiaomi'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelight_ceiling13_0x1a674875'') and (((state_attr(''light.yeelight_ceiling13_0x1a674875'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        then:
+        - stop: Color temperature confirmed
+    - if:
+      - condition: template
+        value_template: '{{ has_value(''light.master_room_drawer_ceiling_light_xiaomi'') }}'
+      then:
+      - if:
+        - condition: template
+          value_template: '{{ brightness is defined and brightness is not none }}'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.master_room_drawer_ceiling_light_xiaomi
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+            brightness: '{{ brightness }}'
+          continue_on_error: true
+        else:
+        - action: light.turn_on
+          target:
+            entity_id: light.master_room_drawer_ceiling_light_xiaomi
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+          continue_on_error: true
+      - wait_template: '{{ (has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') and (((state_attr(''light.yeelink_cn_442976373_ceiling13_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.master_room_drawer_ceiling_light_xiaomi'') and (((state_attr(''light.master_room_drawer_ceiling_light_xiaomi'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelight_ceiling13_0x1a674875'') and (((state_attr(''light.yeelight_ceiling13_0x1a674875'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        timeout: 00:00:03
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ (has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') and (((state_attr(''light.yeelink_cn_442976373_ceiling13_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.master_room_drawer_ceiling_light_xiaomi'') and (((state_attr(''light.master_room_drawer_ceiling_light_xiaomi'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelight_ceiling13_0x1a674875'') and (((state_attr(''light.yeelight_ceiling13_0x1a674875'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        then:
+        - stop: Color temperature confirmed
+    - if:
+      - condition: template
+        value_template: '{{ has_value(''light.yeelight_ceiling13_0x1a674875'') }}'
+      then:
+      - if:
+        - condition: template
+          value_template: '{{ brightness is defined and brightness is not none }}'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelight_ceiling13_0x1a674875
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+            brightness: '{{ brightness }}'
+          continue_on_error: true
+        else:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelight_ceiling13_0x1a674875
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+          continue_on_error: true
+      - wait_template: '{{ (has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') and (((state_attr(''light.yeelink_cn_442976373_ceiling13_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.master_room_drawer_ceiling_light_xiaomi'') and (((state_attr(''light.master_room_drawer_ceiling_light_xiaomi'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelight_ceiling13_0x1a674875'') and (((state_attr(''light.yeelight_ceiling13_0x1a674875'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        timeout: 00:00:03
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ (has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') and (((state_attr(''light.yeelink_cn_442976373_ceiling13_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.master_room_drawer_ceiling_light_xiaomi'') and (((state_attr(''light.master_room_drawer_ceiling_light_xiaomi'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelight_ceiling13_0x1a674875'') and (((state_attr(''light.yeelight_ceiling13_0x1a674875'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        then:
+        - stop: Color temperature confirmed
+    - stop: No available light source confirmed the requested color temperature
+      error: true
+    set_effect:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_442976373_ceiling13_s_2_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_442976373_ceiling13_s_2_light
+          data:
+            effect: '{{ effect }}'
+            brightness: '{{ brightness | default(omit) }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.master_room_drawer_ceiling_light_xiaomi'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.master_room_drawer_ceiling_light_xiaomi
+          data:
+            effect: '{{ effect }}'
+            brightness: '{{ brightness | default(omit) }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelight_ceiling13_0x1a674875'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelight_ceiling13_0x1a674875
+          data:
+            effect: '{{ effect }}'
+            brightness: '{{ brightness | default(omit) }}'
+            transition: '{{ transition | default(0) }}'
 binary_sensor:
 - platform: group
   name: Master Room TV Motion Sensor Motion
@@ -7994,12 +8468,6 @@ light:
   entities:
   - light.master_room_bed_ceiling_light
   - light.master_room_drawer_ceiling_light
-- platform: group
-  name: Master Room Bed Ceiling Light
-  entities: light.yeelight_ceiling13_0x1c649afe
-- platform: group
-  name: Master Room Drawer Ceiling Light
-  entities: light.yeelink_cn_442976373_ceiling13_s_2_light
 - platform: group
   name: Master Room Lamp 1
   entities: light.hue_color_lamp_5

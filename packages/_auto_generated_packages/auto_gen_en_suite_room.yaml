@@ -43,7 +43,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '4'
+    seconds: '10'
     trigger: time_pattern
   mode: single
   actions:
@@ -55,7 +55,7 @@ automation:
     - action: climate.set_temperature
       data:
         hvac_mode: heat
-        temperature: '{%set room_helper_entity = ''climate.en_suite_room'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va1167266816'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | float(22) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
+        temperature: '{%set room_helper_entity = ''climate.en_suite_room'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va1167266816'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
       target:
         entity_id: climate.tado_smart_radiator_thermostat_va1167266816
     - delay: 00:05:00
@@ -926,7 +926,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '28'
+    seconds: '16'
     trigger: time_pattern
   conditions:
   - condition: state
@@ -942,7 +942,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '12'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: switch.adaptive_lighting_sleep_mode_en_suite_room
       state: 'off'
@@ -1216,7 +1216,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '12'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: switch.adaptive_lighting_sleep_mode_en_suite_room
       state: 'off'
@@ -1532,7 +1532,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '46'
+    seconds: '49'
     trigger: time_pattern
   condition:
   - condition: state
@@ -1710,7 +1710,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '1'
+    seconds: '17'
     trigger: time_pattern
   action:
   - condition: state
@@ -3895,7 +3895,7 @@ automation:
     platform: state
     to: 'on'
     for:
-      seconds: 1800
+      seconds: 120
   - entity_id: group.en_suite_room_motion_group
     platform: state
     to: 'off'
@@ -3908,11 +3908,11 @@ automation:
     platform: state
     to: 'off'
     for:
-      seconds: 180
+      seconds: 600
   - trigger: homeassistant
     event: start
   - minutes: /3
-    seconds: '16'
+    seconds: '48'
     trigger: time_pattern
   action:
   - choose:
@@ -3989,7 +3989,7 @@ automation:
         entity_id: input_boolean.en_suite_room_sleep_time
         state: 'on'
       - condition: template
-        value_template: '{{ is_state(''input_select.en_suite_room_occupancy'', ''Stayed Inside'') and (as_timestamp(now()) - as_timestamp(states[''input_select.en_suite_room_occupancy''].last_changed)) > 1800 }}'
+        value_template: '{{ is_state(''input_select.en_suite_room_occupancy'', ''Stayed Inside'') and (as_timestamp(now()) - as_timestamp(states[''input_select.en_suite_room_occupancy''].last_changed)) > 120 }}'
       sequence:
       - service: input_select.select_option
         target:
@@ -4039,7 +4039,7 @@ automation:
         entity_id: input_select.en_suite_room_occupancy
         state: In Sleep
       - condition: template
-        value_template: '{{ is_state(''group.en_suite_room_motion_group'', ''off'') and (as_timestamp(now()) - as_timestamp(states[''group.en_suite_room_motion_group''].last_changed)) > 180 }}'
+        value_template: '{{ is_state(''group.en_suite_room_motion_group'', ''off'') and (as_timestamp(now()) - as_timestamp(states[''group.en_suite_room_motion_group''].last_changed)) > 600 }}'
       sequence:
       - service: input_select.select_option
         target:
@@ -4108,7 +4108,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '12'
+    seconds: '41'
     trigger: time_pattern
   action:
   - choose:
@@ -4277,13 +4277,6 @@ sensor:
   state_characteristic: median
   max_age:
     hours: 24
-- name: En Suite Room Lock Battery Median
-  platform: statistics
-  entity_id: sensor.line_cn_1195312213_fms5s_battery_level_p_5_1003
-  precision: 0
-  state_characteristic: median
-  max_age:
-    hours: 24
 - name: En Suite Room Min Battery
   platform: min_max
   type: min
@@ -4344,48 +4337,83 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.en_suite_room_bed_xiaomi_home_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: En-suite Room Bed Xiaomi Home Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.en_suite_room_bed_xiaomi_home_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.en_suite_room_entrance_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: En-suite Room Entrance Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.en_suite_room_entrance_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.en_suite_room_floor_1_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: En-suite Room Floor 1 Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.en_suite_room_floor_1_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.en_suite_room_floor_2_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: En-suite Room Floor 2 Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.en_suite_room_floor_2_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: En-suite Room Temperature Sensor
     unit_of_measurement: "\xB0C"
-    state: '{{states.sensor["84b4dbf83a51_temperature"].state | float(22) | round(1)}}'
-- sensor:
+    state: '{{states.sensor["84b4dbf83a51_temperature"].state | round(1)}}'
+- trigger:
+  - platform: state
+    entity_id: sensor.en_suite_room_temperature_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: En-suite Room Temperature Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.en_suite_room_temperature_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: En-suite Room Humidity Sensor
     unit_of_measurement: '%'
-    state: '{{states.sensor["84b4dbf83a51_humidity"].state | float(40) | round(1)}}'
+    state: '{{states.sensor["84b4dbf83a51_humidity"].state | round(1)}}'
 - sensor:
   - name: En-suite Room Tado Availiabity
     unit_of_measurement: "\xB0C"
-    state: '{{states("sensor.tado_smart_radiator_thermostat_va1167266816_current_temperature") | float(22) | round(1)}}'
+    state: '{{states("sensor.tado_smart_radiator_thermostat_va1167266816_current_temperature") | round(1)}}'
 - binary_sensor:
   - name: En-suite Room Heating Required
     state: '{% set climate = "climate.tado_smart_radiator_thermostat_va1167266816" %}{% if states(climate) == "unavailable" or states(climate) == "off" or (state_attr(climate, "temperature") <= state_attr(climate, "current_temperature"))  %}off{% else %} on{% endif %}'
@@ -4509,25 +4537,38 @@ template:
   - name: En-suite Room 4 Key Button 4 Long Press
     state: '{{ trigger.to_state.attributes[''Button Type''] == 4 }}'
     auto_off: 0.2
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.en_suite_room_4_key_button_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: En-suite Room 4 Key Button Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.en_suite_room_4_key_button_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.line_cn_1195312213_fms5s_battery_level_p_5_1003
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: En-suite Room Lock Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.en_suite_room_lock_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: En Suite Room Unavailable Entities
     state: '{% set added_device_entities = [''binary_sensor.en_suite_room_bed_xiaomi_home_occupancy_sensor_occupancy'', ''sensor.en_suite_room_bed_xiaomi_home_occupancy_sensor_battery'', ''sensor.en_suite_room_entrance_motion_sensor_battery'', ''sensor.en_suite_room_floor_1_motion_sensor_battery'', ''sensor.en_suite_room_floor_2_motion_sensor_battery'', ''sensor.en_suite_room_temperature_sensor'', ''sensor.en_suite_room_temperature_sensor_battery'', ''sensor.en_suite_room_humidity_sensor'', ''sensor.en_suite_room_tado_availiabity'', ''binary_sensor.en_suite_room_heating_required'', ''binary_sensor.en_suite_room_4_key_button_1_single_click'', ''binary_sensor.en_suite_room_4_key_button_2_single_click'', ''binary_sensor.en_suite_room_4_key_button_3_single_click'', ''binary_sensor.en_suite_room_4_key_button_4_single_click'', ''binary_sensor.en_suite_room_4_key_button_1_double_click'', ''binary_sensor.en_suite_room_4_key_button_2_double_click'', ''binary_sensor.en_suite_room_4_key_button_3_double_click'', ''binary_sensor.en_suite_room_4_key_button_4_double_click'', ''binary_sensor.en_suite_room_4_key_button_1_long_press'', ''binary_sensor.en_suite_room_4_key_button_2_long_press'', ''binary_sensor.en_suite_room_4_key_button_3_long_press'', ''binary_sensor.en_suite_room_4_key_button_4_long_press'', ''sensor.en_suite_room_4_key_button_battery'', ''sensor.en_suite_room_lock_battery'', ''binary_sensor.en_suite_room_entrance_motion_sensor_motion'', ''binary_sensor.en_suite_room_floor_1_motion_sensor_motion'', ''binary_sensor.en_suite_room_floor_2_motion_sensor_motion'', ''switch.en_suite_room_wall_switch'', ''cover.en_suite_room_curtain'', ''light.en_suite_room_lamp'', ''light.en_suite_room_lamp_1'', ''light.en_suite_room_lamp_2'', ''light.en_suite_room_ceiling_light'', ''light.en_suite_room_bed_led''] %}{% set temperature_entities = [''sensor.en_suite_room_temperature_sensor''] %}{% set unavailable_states = [''unavailable'', ''unknown'', ''none'', ''''] %}{% set ns = namespace(entities=[]) %}{% for entity in added_device_entities %}{% set entity_state = states(entity) %}{% if entity_state in unavailable_states or (entity in temperature_entities and is_number(entity_state) and (as_timestamp(now()) - as_timestamp(states[entity].last_changed)) >= 10800) %}{% set ns.entities = ns.entities + [entity] %}{% endif %}{% endfor %}{% if ns.entities %}on{% else %}off{% endif %}'
     attributes:
       value: '{% set added_device_entities = [''binary_sensor.en_suite_room_bed_xiaomi_home_occupancy_sensor_occupancy'', ''sensor.en_suite_room_bed_xiaomi_home_occupancy_sensor_battery'', ''sensor.en_suite_room_entrance_motion_sensor_battery'', ''sensor.en_suite_room_floor_1_motion_sensor_battery'', ''sensor.en_suite_room_floor_2_motion_sensor_battery'', ''sensor.en_suite_room_temperature_sensor'', ''sensor.en_suite_room_temperature_sensor_battery'', ''sensor.en_suite_room_humidity_sensor'', ''sensor.en_suite_room_tado_availiabity'', ''binary_sensor.en_suite_room_heating_required'', ''binary_sensor.en_suite_room_4_key_button_1_single_click'', ''binary_sensor.en_suite_room_4_key_button_2_single_click'', ''binary_sensor.en_suite_room_4_key_button_3_single_click'', ''binary_sensor.en_suite_room_4_key_button_4_single_click'', ''binary_sensor.en_suite_room_4_key_button_1_double_click'', ''binary_sensor.en_suite_room_4_key_button_2_double_click'', ''binary_sensor.en_suite_room_4_key_button_3_double_click'', ''binary_sensor.en_suite_room_4_key_button_4_double_click'', ''binary_sensor.en_suite_room_4_key_button_1_long_press'', ''binary_sensor.en_suite_room_4_key_button_2_long_press'', ''binary_sensor.en_suite_room_4_key_button_3_long_press'', ''binary_sensor.en_suite_room_4_key_button_4_long_press'', ''sensor.en_suite_room_4_key_button_battery'', ''sensor.en_suite_room_lock_battery'', ''binary_sensor.en_suite_room_entrance_motion_sensor_motion'', ''binary_sensor.en_suite_room_floor_1_motion_sensor_motion'', ''binary_sensor.en_suite_room_floor_2_motion_sensor_motion'', ''switch.en_suite_room_wall_switch'', ''cover.en_suite_room_curtain'', ''light.en_suite_room_lamp'', ''light.en_suite_room_lamp_1'', ''light.en_suite_room_lamp_2'', ''light.en_suite_room_ceiling_light'', ''light.en_suite_room_bed_led''] %}{% set temperature_entities = [''sensor.en_suite_room_temperature_sensor''] %}{% set unavailable_states = [''unavailable'', ''unknown'', ''none'', ''''] %}{% set ns = namespace(entities=[]) %}{% for entity in added_device_entities %}{% set entity_state = states(entity) %}{% if entity_state in unavailable_states or (entity in temperature_entities and is_number(entity_state) and (as_timestamp(now()) - as_timestamp(states[entity].last_changed)) >= 10800) %}{% set ns.entities = ns.entities + [entity] %}{% endif %}{% endfor %}{{ ns.entities | join(''\n'') }}'
 
-        '' +device %} {% endif %}{% endfor %}{{ns.unavail_devices}}'
 - binary_sensor:
   - name: En Suite Room Low Battery
     state: '{% set state = states("sensor.en_suite_room_min_battery") %} {% if state == "unavailable" or state == "unknown" or int(state) > 20 %} off {% else%} on {% endif %}'

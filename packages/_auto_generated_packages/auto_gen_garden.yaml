@@ -13,7 +13,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '2'
+    seconds: '1'
     trigger: time_pattern
   conditions:
   - condition: state
@@ -29,7 +29,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: input_boolean.always_off_constant
       state: 'off'
@@ -143,7 +143,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: input_boolean.always_off_constant
       state: 'off'
@@ -355,7 +355,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '42'
+    seconds: '6'
     trigger: time_pattern
   condition:
   - condition: state
@@ -663,7 +663,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /3
-    seconds: '26'
+    seconds: '51'
     trigger: time_pattern
   action:
   - choose:
@@ -859,7 +859,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '54'
+    seconds: '51'
     trigger: time_pattern
   action:
   - choose:
@@ -1035,18 +1035,32 @@ switch:
 cover: []
 climate: []
 template:
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.garden_bike_shed_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Garden Bike Shed Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.garden_bike_shed_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.garden_sliding_door_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Garden Sliding Door Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.garden_sliding_door_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Garden Wall Button
     state: '{{states.sensor["0x00158d000522e00e_action"].state}}'
@@ -1056,7 +1070,6 @@ template:
     attributes:
       value: '{% set added_device_entities = [''sensor.garden_bike_shed_motion_sensor_battery'', ''sensor.garden_sliding_door_motion_sensor_battery'', ''binary_sensor.garden_bike_shed_motion_sensor_motion'', ''binary_sensor.garden_sliding_door_motion_sensor_motion'', ''binary_sensor.garden_rain_sensor'', ''switch.garden_wall_switch_1'', ''switch.garden_wall_switch_2'', ''switch.garden_wall_light'', ''switch.garden_spotlight_homekit'', ''switch.garden_ceiling_light''] %}{% set temperature_entities = [] %}{% set unavailable_states = [''unavailable'', ''unknown'', ''none'', ''''] %}{% set ns = namespace(entities=[]) %}{% for entity in added_device_entities %}{% set entity_state = states(entity) %}{% if entity_state in unavailable_states or (entity in temperature_entities and is_number(entity_state) and (as_timestamp(now()) - as_timestamp(states[entity].last_changed)) >= 10800) %}{% set ns.entities = ns.entities + [entity] %}{% endif %}{% endfor %}{{ ns.entities | join(''\n'') }}'
 
-        '' +device %} {% endif %}{% endfor %}{{ns.unavail_devices}}'
 - binary_sensor:
   - name: Garden Low Battery
     state: '{% set state = states("sensor.garden_min_battery") %} {% if state == "unavailable" or state == "unknown" or int(state) > 20 %} off {% else%} on {% endif %}'

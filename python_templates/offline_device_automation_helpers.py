@@ -15,7 +15,7 @@ def offline_device_notification_automation(
         "platform": "state",
         "entity_id": offline_device,
         "to": "unavailable",
-        "for": "00:03:00"
+        "for": "01:00:00" if device_type == 'Wifi' else "00:03:00" # Zigbee devices are more stable than Wifi devices, so we can wait for a longer time before sending notification
       }
     ],
     "action": [
@@ -28,7 +28,7 @@ def offline_device_notification_automation(
       }
       ] + ([
         set_service(gateway_power_switch, "off"),
-        {"delay": "00:00:02"},
+        {"delay": "00:00:03"},
         set_service(gateway_power_switch, "on")
       ] if gateway_power_switch != 'N/A' else [])
   }

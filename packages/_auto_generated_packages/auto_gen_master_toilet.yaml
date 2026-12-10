@@ -94,7 +94,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '0'
+    seconds: '1'
     trigger: time_pattern
   mode: single
   actions:
@@ -106,7 +106,7 @@ automation:
     - action: climate.set_temperature
       data:
         hvac_mode: heat
-        temperature: '{%set room_helper_entity = ''climate.master_toilet'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va4111274240'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | float(22) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
+        temperature: '{%set room_helper_entity = ''climate.master_toilet'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va4111274240'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
       target:
         entity_id: climate.tado_smart_radiator_thermostat_va4111274240
     - delay: 00:05:00
@@ -125,7 +125,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '21'
+    seconds: '28'
     trigger: time_pattern
   conditions:
   - condition: state
@@ -141,7 +141,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: switch.adaptive_lighting_sleep_mode_master_toilet
       state: 'off'
@@ -431,7 +431,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: switch.adaptive_lighting_sleep_mode_master_toilet
       state: 'off'
@@ -747,7 +747,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '26'
+    seconds: '46'
     trigger: time_pattern
   condition:
   - condition: state
@@ -860,7 +860,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '57'
+    seconds: '44'
     trigger: time_pattern
   action:
   - condition: state
@@ -2540,7 +2540,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /3
-    seconds: '58'
+    seconds: '3'
     trigger: time_pattern
   action:
   - choose:
@@ -2736,7 +2736,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '7'
+    seconds: '18'
     trigger: time_pattern
   action:
   - choose:
@@ -2890,16 +2890,23 @@ sensor:
   state_characteristic: median
   max_age:
     hours: 24
-- name: Master Toilet Mirror Sensor Light Sensor Battery Median
+- name: Master Toilet Basin Motion Sensor Battery Median
   platform: statistics
-  entity_id: sensor.0x04cf8cdf3c7cc9c4_battery
+  entity_id: sensor.0x00158d00057b2b4c_battery
   precision: 0
   state_characteristic: median
   max_age:
     hours: 24
-- name: Master Toilet Mirror Robot Battery Median
+- name: Master Toilet Shower Motion Sensor Battery Median
   platform: statistics
-  entity_id: sensor.adp_cn_1206089908_adfbt6_battery_percentage_p_3_15
+  entity_id: sensor.0x00158d00054750ca_battery
+  precision: 0
+  state_characteristic: median
+  max_age:
+    hours: 24
+- name: Master Toilet Mirror Sensor Light Sensor Battery Median
+  platform: statistics
+  entity_id: sensor.0x04cf8cdf3c7cc9c4_battery
   precision: 0
   state_characteristic: median
   max_age:
@@ -2918,6 +2925,8 @@ sensor:
   - sensor.master_toilet_temperature_sensor_battery
   - sensor.master_toilet_basin_xiaomi_home_occupancy_sensor_battery
   - sensor.master_toilet_dressing_room_motion_sensor_battery
+  - sensor.master_toilet_basin_motion_sensor_battery
+  - sensor.master_toilet_shower_motion_sensor_battery
   - sensor.master_toilet_mirror_sensor_light_sensor_battery
   - sensor.master_toilet_mirror_robot_battery
   - sensor.master_toilet_mirror_button_battery
@@ -2959,17 +2968,24 @@ template:
 - sensor:
   - name: Master Toilet Temperature Sensor
     unit_of_measurement: "\xB0C"
-    state: '{{states.sensor["xiaomi_cn_blt_3_1nu46jugl0o00_mini_temperature_p_2_1001"].state | float(22) | round(1)}}'
-- sensor:
+    state: '{{states.sensor["xiaomi_cn_blt_3_1nu46jugl0o00_mini_temperature_p_2_1001"].state | round(1)}}'
+- trigger:
+  - platform: state
+    entity_id: sensor.master_toilet_temperature_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Master Toilet Temperature Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.master_toilet_temperature_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Master Toilet Humidity Sensor
     unit_of_measurement: '%'
-    state: '{{states.sensor["xiaomi_cn_blt_3_1nu46jugl0o00_mini_relative_humidity_p_2_1002"].state | float(40) | round(1)}}'
+    state: '{{states.sensor["xiaomi_cn_blt_3_1nu46jugl0o00_mini_relative_humidity_p_2_1002"].state | round(1)}}'
 - binary_sensor:
   - name: Master Toilet Shower
     state: '{% set h = states("sensor.master_toilet_humidity_sensor") %}{% if h not in ["unknown", "unavailable", "none"] %}{{ h | float > 60and is_state("binary_sensor.master_toilet_humidity_rising", "on")and not is_state("binary_sensor.master_toilet_humidity_falling", "on") }}{% else %}false{% endif %}'
@@ -2995,27 +3011,74 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.master_toilet_basin_xiaomi_home_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Master Toilet Basin Xiaomi Home Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.master_toilet_basin_xiaomi_home_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.master_toilet_dressing_room_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Master Toilet Dressing Room Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.master_toilet_dressing_room_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.master_toilet_basin_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
+  - name: Master Toilet Basin Motion Sensor Battery
+    unit_of_measurement: '%'
+    device_class: battery
+    state_class: measurement
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.master_toilet_shower_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
+  - name: Master Toilet Shower Motion Sensor Battery
+    unit_of_measurement: '%'
+    device_class: battery
+    state_class: measurement
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Master Toilet Mirror Sensor
     state: '{{states.sensor["0x04cf8cdf3c7cc9c4_illuminance"].state |int > 500 }}'
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.master_toilet_mirror_sensor_light_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Master Toilet Mirror Sensor Light Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.master_toilet_mirror_sensor_light_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - switch:
   - name: Master Toilet Mirror LED
     state: '{{ is_state(''input_boolean.master_toilet_mirror_led'', ''on'') }}'
@@ -3038,12 +3101,19 @@ template:
     - service: input_boolean.turn_off
       target:
         entity_id: input_boolean.master_toilet_mirror_demister
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.adp_cn_1206089908_adfbt6_battery_percentage_p_3_15
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Master Toilet Mirror Robot Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.master_toilet_mirror_robot_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - trigger:
   - platform: state
     entity_id: event.lumi_cn_blt_3_1ev0qguhcec00_mcn001_click_e_3_1012
@@ -3074,19 +3144,26 @@ template:
   - name: Master Toilet Mirror Button Long Press
     state: '{{ trigger.to_state.attributes[''event_type''] == ''Long Press'' }}'
     auto_off: 0.2
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.master_toilet_mirror_button_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Master Toilet Mirror Button Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.master_toilet_mirror_button_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Master Toilet Dressing Room Wall Button
     state: '{{states.sensor["0x00158d00042d4092_action"].state}}'
 - sensor:
   - name: Master Toilet Tado Availiabity
     unit_of_measurement: "\xB0C"
-    state: '{{states("sensor.tado_smart_radiator_thermostat_va4111274240_current_temperature") | float(22) | round(1)}}'
+    state: '{{states("sensor.tado_smart_radiator_thermostat_va4111274240_current_temperature") | round(1)}}'
 - binary_sensor:
   - name: Master Toilet Heating Required
     state: '{% set climate = "climate.tado_smart_radiator_thermostat_va4111274240" %}{% if states(climate) == "unavailable" or states(climate) == "off" or (state_attr(climate, "temperature") <= state_attr(climate, "current_temperature"))  %}off{% else %} on{% endif %}'
@@ -3096,7 +3173,6 @@ template:
     attributes:
       value: '{% set added_device_entities = [''sensor.master_toilet_temperature_sensor'', ''sensor.master_toilet_temperature_sensor_battery'', ''sensor.master_toilet_humidity_sensor'', ''binary_sensor.master_toilet_shower'', ''binary_sensor.master_toilet_basin_xiaomi_home_occupancy_sensor_occupancy'', ''sensor.master_toilet_basin_xiaomi_home_occupancy_sensor_battery'', ''sensor.master_toilet_dressing_room_motion_sensor_battery'', ''sensor.master_toilet_basin_motion_sensor_battery'', ''sensor.master_toilet_shower_motion_sensor_battery'', ''binary_sensor.master_toilet_mirror_sensor'', ''sensor.master_toilet_mirror_sensor_light_sensor_battery'', ''switch.master_toilet_mirror_led'', ''switch.master_toilet_mirror_demister'', ''sensor.master_toilet_mirror_robot_battery'', ''binary_sensor.master_toilet_mirror_button_single_click'', ''binary_sensor.master_toilet_mirror_button_double_click'', ''binary_sensor.master_toilet_mirror_button_long_press'', ''sensor.master_toilet_mirror_button_battery'', ''sensor.master_toilet_tado_availiabity'', ''binary_sensor.master_toilet_heating_required'', ''binary_sensor.master_toilet_dressing_room_motion_sensor_motion'', ''binary_sensor.master_toilet_basin_motion_sensor_motion'', ''binary_sensor.master_toilet_shower_motion_sensor_motion'', ''switch.master_toilet_wall_switch'', ''switch.master_toilet_floor_led'', ''switch.master_toilet_dressing_room_wall_switch'', ''cover.master_toilet_dressing_room_blind'', ''light.master_toilet_ceiling_light'', ''light.master_toilet_dressing_room_light''] %}{% set temperature_entities = [''sensor.master_toilet_temperature_sensor''] %}{% set unavailable_states = [''unavailable'', ''unknown'', ''none'', ''''] %}{% set ns = namespace(entities=[]) %}{% for entity in added_device_entities %}{% set entity_state = states(entity) %}{% if entity_state in unavailable_states or (entity in temperature_entities and is_number(entity_state) and (as_timestamp(now()) - as_timestamp(states[entity].last_changed)) >= 10800) %}{% set ns.entities = ns.entities + [entity] %}{% endif %}{% endfor %}{{ ns.entities | join(''\n'') }}'
 
-        '' +device %} {% endif %}{% endfor %}{{ns.unavail_devices}}'
 - binary_sensor:
   - name: Master Toilet Low Battery
     state: '{% set state = states("sensor.master_toilet_min_battery") %} {% if state == "unavailable" or state == "unknown" or int(state) > 20 %} off {% else%} on {% endif %}'
@@ -3115,6 +3191,14 @@ binary_sensor:
   name: Master Toilet Dressing Room Motion Sensor Motion
   device_class: motion
   entities: binary_sensor.0x00158d000460247b_motion
+- platform: group
+  name: Master Toilet Basin Motion Sensor Motion
+  device_class: motion
+  entities: binary_sensor.0x00158d00057b2b4c_motion
+- platform: group
+  name: Master Toilet Shower Motion Sensor Motion
+  device_class: motion
+  entities: binary_sensor.0x00158d00054750ca_motion
 event: []
 lock: []
 light:
@@ -3164,6 +3248,8 @@ group:
     - sensor.master_toilet_temperature_sensor_battery
     - sensor.master_toilet_basin_xiaomi_home_occupancy_sensor_battery
     - sensor.master_toilet_dressing_room_motion_sensor_battery
+    - sensor.master_toilet_basin_motion_sensor_battery
+    - sensor.master_toilet_shower_motion_sensor_battery
     - sensor.master_toilet_mirror_sensor_light_sensor_battery
     - sensor.master_toilet_mirror_robot_battery
     - sensor.master_toilet_mirror_button_battery

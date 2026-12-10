@@ -124,7 +124,7 @@ def light_intensity_condition_list(
       },
       {
         "condition": "template",
-        "value_template": "{{ now().month > 4 and now().month < 9 }}",
+        "value_template": "{{ now().month > 4 and now().month < 10 }}",
       },
     ]
   elif condition_name == 'moderate light outdoor':

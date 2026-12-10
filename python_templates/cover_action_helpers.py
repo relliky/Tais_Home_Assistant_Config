@@ -4,11 +4,14 @@ def cover_position_step_action(curtains, step_value):
           "data":  {"position": "{{ [[ (state_attr('" + curtains[0] + "', 'current_position')) + " + str(step_value) + " ,0]|max,100]|min}}"}}
 
 
-def shutter_blind_position_action(curtains, above, position):
+def shutter_blind_position_action(curtains, threshold, position, comparison="above"):
+  if comparison not in ["above", "below"]:
+    raise ValueError("comparison must be 'above' or 'below'")
+
   return {'if': {"condition": "numeric_state",
                  "entity_id": curtains,
                  "attribute": "current_position",
-                 "above": above,},
+                 comparison: threshold,},
           'then': {"service": "cover.set_cover_position",
                    "data":    {"position": position},
                    "entity_id": curtains}

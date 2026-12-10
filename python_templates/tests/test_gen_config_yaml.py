@@ -378,6 +378,65 @@ class RoomBaseHelpersTest(unittest.TestCase):
             ],
         )
 
+    def test_add_priority_failover_light_device_accepts_source_list(self):
+        room = self.make_device_room()
+        sources = [
+            "light.home_source",
+            "light.miot_source",
+            "light.yeelight_source",
+        ]
+
+        room.add_device(
+            sources,
+            "Test Ceiling Light",
+            "Light",
+            "Priority Failover Light",
+        )
+
+        light = room.template_list[-1]["light"][0]
+        self.assertEqual(light["name"], "Test Ceiling Light")
+        self.assertEqual(light["default_entity_id"], "light.test_ceiling_light")
+        self.assertEqual(
+            [choice["sequence"][0]["target"]["entity_id"] for choice in light["turn_on"][0]["choose"]],
+            sources,
+        )
+        self.assertIn("has_value('light.home_source')", light["availability"])
+        temperature_actions = light["set_temperature"]
+        self.assertEqual(len(temperature_actions), len(sources) + 1)
+        for action, source in zip(temperature_actions, sources):
+            self.assertEqual(
+                action["if"][0]["value_template"],
+                "{{ has_value('" + source + "') }}",
+            )
+            brightness_branch = action["then"][0]
+            self.assertEqual(
+                brightness_branch["if"][0]["value_template"],
+                "{{ brightness is defined and brightness is not none }}",
+            )
+            with_brightness, without_brightness = (
+                brightness_branch["then"][0], brightness_branch["else"][0]
+            )
+            for call in (with_brightness, without_brightness):
+                self.assertTrue(call["continue_on_error"])
+                self.assertEqual(call["target"]["entity_id"], source)
+                self.assertEqual(call["data"]["color_temp_kelvin"], "{{ color_temp_kelvin }}")
+            self.assertIn("brightness", with_brightness["data"])
+            self.assertNotIn("brightness", without_brightness["data"])
+            self.assertEqual(action["then"][1]["timeout"], "00:00:03")
+            self.assertTrue(action["then"][1]["continue_on_timeout"])
+        self.assertTrue(temperature_actions[-1]["error"])
+
+    def test_priority_failover_light_rejects_invalid_source_list(self):
+        room = self.make_device_room()
+
+        with self.assertRaises(TypeError):
+            room.add_device(
+                "light.not_a_list",
+                "Test Ceiling Light",
+                "Light",
+                "Priority Failover Light",
+            )
+
     def test_add_tradfri_z2m_light(self):
         room = self.make_device_room()
 

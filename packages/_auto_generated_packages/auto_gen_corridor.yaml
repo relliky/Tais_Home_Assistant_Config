@@ -91,7 +91,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '8'
+    seconds: '5'
     trigger: time_pattern
   actions:
   - action: climate.set_temperature
@@ -111,7 +111,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '14'
+    seconds: '57'
     trigger: time_pattern
   conditions:
   - condition: state
@@ -127,7 +127,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id:
       - switch.adaptive_lighting_sleep_mode_corridor_first_floor
@@ -249,7 +249,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id:
       - switch.adaptive_lighting_sleep_mode_corridor_first_floor
@@ -477,7 +477,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '34'
+    seconds: '23'
     trigger: time_pattern
   condition:
   - condition: state
@@ -645,7 +645,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '20'
+    seconds: '59'
     trigger: time_pattern
   action:
   - condition: state
@@ -728,7 +728,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /3
-    seconds: '29'
+    seconds: '26'
     trigger: time_pattern
   action:
   - choose:
@@ -924,7 +924,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '40'
+    seconds: '35'
     trigger: time_pattern
   action:
   - choose:
@@ -1107,13 +1107,6 @@ sensor:
   duration:
     minutes: '8'
   end: '{{ (now() | as_timestamp) | as_datetime | as_local }}'
-- name: Front Doorbell Ring Battery Median
-  platform: statistics
-  entity_id: sensor.front_door_battery
-  precision: 0
-  state_characteristic: median
-  max_age:
-    hours: 24
 - name: Ground Corridor Motion Sensor 1 Battery Median
   platform: statistics
   entity_id: sensor.0x00158d0004667569_battery
@@ -1208,24 +1201,45 @@ climate:
   target_temp_step: 0.5
   min_cycle_duration: 00:01:30
 template:
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.front_door_battery
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Front Doorbell Ring Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.front_doorbell_ring_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.ground_corridor_motion_sensor_1_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Ground Corridor Motion Sensor 1 Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.ground_corridor_motion_sensor_1_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.ground_corridor_motion_sensor_2_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Ground Corridor Motion Sensor 2 Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.ground_corridor_motion_sensor_2_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Ground Corridor Occupancy Sensor Occupancy
     state: '{% if states.sensor["a4c138961632_no_one_duration"].state == ''unavailable'' or states.sensor["a4c138961632_no_one_duration"].state  == ''unknown''%}
@@ -1246,12 +1260,19 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.ground_corridor_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Ground Corridor Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.ground_corridor_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Ground Corridor Xiaomi Home Occupancy Sensor Occupancy
     state: '{% if states.sensor["linp_cn_blt_3_1kfc872k0k800_es2_no_one_duration_p_2_1079"].state == ''unavailable'' or states.sensor["linp_cn_blt_3_1kfc872k0k800_es2_no_one_duration_p_2_1079"].state  == ''unknown''%}
@@ -1272,24 +1293,45 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.ground_corridor_xiaomi_home_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Ground Corridor Xiaomi Home Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.ground_corridor_xiaomi_home_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.first_corridor_motion_sensor_1_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: First Corridor Motion Sensor 1 Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.first_corridor_motion_sensor_1_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.first_corridor_motion_sensor_2_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: First Corridor Motion Sensor 2 Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.first_corridor_motion_sensor_2_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Ground Corridor Wall Button
     state: '{{states.sensor["0x00158d00048783e5_action"].state}}'
@@ -1299,7 +1341,7 @@ template:
 - sensor:
   - name: Corridor Tado Availiabity
     unit_of_measurement: "\xB0C"
-    state: '{{states("sensor.tado_smart_radiator_thermostat_va0395514880_current_temperature") | float(22) | round(1)}}'
+    state: '{{states("sensor.tado_smart_radiator_thermostat_va0395514880_current_temperature") | round(1)}}'
 - binary_sensor:
   - name: Corridor Heating Required
     state: '{% set climate = "climate.tado_smart_radiator_thermostat_va0395514880" %}{% if states(climate) == "unavailable" or states(climate) == "off" or (state_attr(climate, "temperature") <= state_attr(climate, "current_temperature"))  %}off{% else %} on{% endif %}'
@@ -1309,7 +1351,6 @@ template:
     attributes:
       value: '{% set added_device_entities = [''sensor.front_doorbell_ring_battery'', ''sensor.ground_corridor_motion_sensor_1_battery'', ''sensor.ground_corridor_motion_sensor_2_battery'', ''binary_sensor.ground_corridor_occupancy_sensor_occupancy'', ''sensor.ground_corridor_occupancy_sensor_battery'', ''binary_sensor.ground_corridor_xiaomi_home_occupancy_sensor_occupancy'', ''sensor.ground_corridor_xiaomi_home_occupancy_sensor_battery'', ''sensor.first_corridor_motion_sensor_1_battery'', ''sensor.first_corridor_motion_sensor_2_battery'', ''sensor.corridor_tado_availiabity'', ''binary_sensor.corridor_heating_required'', ''binary_sensor.ground_corridor_motion_sensor_motion_1'', ''binary_sensor.ground_corridor_motion_sensor_motion_2'', ''binary_sensor.first_corridor_motion_sensor_motion_1'', ''binary_sensor.first_corridor_motion_sensor_motion_2'', ''switch.ground_corridor_wall_switch_1'', ''switch.ground_corridor_wall_switch_2'', ''switch.first_corridor_wall_switch_1'', ''switch.first_corridor_wall_switch_2'', ''switch.downstairs_heating'', ''switch.water_heater'', ''switch.upstairs_heating'', ''light.corridor_ceiling_light'', ''light.first_corridor_light'', ''light.ground_corridor_light''] %}{% set temperature_entities = [] %}{% set unavailable_states = [''unavailable'', ''unknown'', ''none'', ''''] %}{% set ns = namespace(entities=[]) %}{% for entity in added_device_entities %}{% set entity_state = states(entity) %}{% if entity_state in unavailable_states or (entity in temperature_entities and is_number(entity_state) and (as_timestamp(now()) - as_timestamp(states[entity].last_changed)) >= 10800) %}{% set ns.entities = ns.entities + [entity] %}{% endif %}{% endfor %}{{ ns.entities | join(''\n'') }}'
 
-        '' +device %} {% endif %}{% endfor %}{{ns.unavail_devices}}'
 - binary_sensor:
   - name: Corridor Low Battery
     state: '{% set state = states("sensor.corridor_min_battery") %} {% if state == "unavailable" or state == "unknown" or int(state) > 20 %} off {% else%} on {% endif %}'

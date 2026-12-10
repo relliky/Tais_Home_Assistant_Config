@@ -14,7 +14,7 @@ adaptive_lighting:
   min_color_temp: 2700
   max_color_temp: 4000
   sleep_brightness: 1
-  sleep_color_temp: 2200
+  sleep_color_temp: 2700
   min_sunset_time: '17:30'
   take_over_control: true
   autoreset_control_seconds: 86400
@@ -41,7 +41,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '21'
+    seconds: '16'
     trigger: time_pattern
   mode: single
   actions:
@@ -53,7 +53,7 @@ automation:
     - action: climate.set_temperature
       data:
         hvac_mode: heat
-        temperature: '{%set room_helper_entity = ''climate.guest_toilet'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va0781390848'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | float(22) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
+        temperature: '{%set room_helper_entity = ''climate.guest_toilet'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va0781390848'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
       target:
         entity_id: climate.tado_smart_radiator_thermostat_va0781390848
     - delay: 00:05:00
@@ -124,7 +124,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '17'
+    seconds: '12'
     trigger: time_pattern
   conditions:
   - condition: state
@@ -140,7 +140,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: switch.adaptive_lighting_sleep_mode_guest_toilet
       state: 'off'
@@ -254,7 +254,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: switch.adaptive_lighting_sleep_mode_guest_toilet
       state: 'off'
@@ -562,7 +562,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '28'
+    seconds: '32'
     trigger: time_pattern
   condition:
   - condition: state
@@ -680,7 +680,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '0'
+    seconds: '13'
     trigger: time_pattern
   action:
   - condition: state
@@ -1587,7 +1587,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /3
-    seconds: '6'
+    seconds: '20'
     trigger: time_pattern
   action:
   - choose:
@@ -1783,7 +1783,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '11'
+    seconds: '17'
     trigger: time_pattern
   action:
   - choose:
@@ -1948,13 +1948,6 @@ sensor:
   state_characteristic: median
   max_age:
     hours: 24
-- name: Guest Toilet Mirror Robot Battery Median
-  platform: statistics
-  entity_id: sensor.adp_cn_1206102799_adfbt6_battery_percentage_p_3_15
-  precision: 0
-  state_characteristic: median
-  max_age:
-    hours: 24
 - name: Guest Toilet Mirror Button Battery Median
   platform: statistics
   entity_id: sensor.lumi_cn_blt_3_1ormnfq250400_mcn001_battery_level_p_2_1003
@@ -2013,17 +2006,24 @@ template:
 - sensor:
   - name: Guest Toilet Temperature Sensor
     unit_of_measurement: "\xB0C"
-    state: '{{states.sensor["xiaomi_cn_blt_3_1oquokb4c4000_mini_temperature_p_2_1001"].state | float(22) | round(1)}}'
-- sensor:
+    state: '{{states.sensor["xiaomi_cn_blt_3_1oquokb4c4000_mini_temperature_p_2_1001"].state | round(1)}}'
+- trigger:
+  - platform: state
+    entity_id: sensor.guest_toilet_temperature_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Guest Toilet Temperature Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.guest_toilet_temperature_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Guest Toilet Humidity Sensor
     unit_of_measurement: '%'
-    state: '{{states.sensor["xiaomi_cn_blt_3_1oquokb4c4000_mini_relative_humidity_p_2_1002"].state | float(40) | round(1)}}'
+    state: '{{states.sensor["xiaomi_cn_blt_3_1oquokb4c4000_mini_relative_humidity_p_2_1002"].state | round(1)}}'
 - binary_sensor:
   - name: Guest Toilet Shower
     state: '{% set h = states("sensor.guest_toilet_humidity_sensor") %}{% if h not in ["unknown", "unavailable", "none"] %}{{ h | float > 60and is_state("binary_sensor.guest_toilet_humidity_rising", "on")and not is_state("binary_sensor.guest_toilet_humidity_falling", "on") }}{% else %}false{% endif %}'
@@ -2035,18 +2035,32 @@ template:
 - sensor:
   - name: Guest Toilet Extractor Wall Button
     state: '{{states.sensor["0x00158d0008d94c10_action"].state}}'
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.guest_toilet_shower_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Guest Toilet Shower Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.guest_toilet_shower_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.guest_toilet_entrance_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Guest Toilet Entrance Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.guest_toilet_entrance_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Guest Toilet Basin Xiaomi Home Occupancy Sensor Occupancy
     state: '{% if states.sensor["linp_cn_blt_3_1o9qflh9sc001_es5b_no_one_duration_p_2_1082"].state == ''unavailable'' or states.sensor["linp_cn_blt_3_1o9qflh9sc001_es5b_no_one_duration_p_2_1082"].state  == ''unknown''%}
@@ -2067,16 +2081,23 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.guest_toilet_basin_xiaomi_home_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Guest Toilet Basin Xiaomi Home Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.guest_toilet_basin_xiaomi_home_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Guest Toilet Tado Availiabity
     unit_of_measurement: "\xB0C"
-    state: '{{states("sensor.tado_smart_radiator_thermostat_va0781390848_current_temperature") | float(22) | round(1)}}'
+    state: '{{states("sensor.tado_smart_radiator_thermostat_va0781390848_current_temperature") | round(1)}}'
 - binary_sensor:
   - name: Guest Toilet Heating Required
     state: '{% set climate = "climate.tado_smart_radiator_thermostat_va0781390848" %}{% if states(climate) == "unavailable" or states(climate) == "off" or (state_attr(climate, "temperature") <= state_attr(climate, "current_temperature"))  %}off{% else %} on{% endif %}'
@@ -2102,12 +2123,19 @@ template:
     - service: input_boolean.turn_off
       target:
         entity_id: input_boolean.guest_toilet_mirror_demister
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.adp_cn_1206102799_adfbt6_battery_percentage_p_3_15
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Guest Toilet Mirror Robot Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.guest_toilet_mirror_robot_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - trigger:
   - platform: state
     entity_id: event.lumi_cn_blt_3_1ormnfq250400_mcn001_click_e_3_1012
@@ -2138,19 +2166,25 @@ template:
   - name: Guest Toilet Mirror Button Long Press
     state: '{{ trigger.to_state.attributes[''event_type''] == ''Long Press'' }}'
     auto_off: 0.2
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.guest_toilet_mirror_button_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Guest Toilet Mirror Button Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.guest_toilet_mirror_button_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Guest Toilet Unavailable Entities
     state: '{% set added_device_entities = [''sensor.guest_toilet_temperature_sensor'', ''sensor.guest_toilet_temperature_sensor_battery'', ''sensor.guest_toilet_humidity_sensor'', ''binary_sensor.guest_toilet_shower'', ''sensor.guest_toilet_shower_motion_sensor_battery'', ''sensor.guest_toilet_entrance_motion_sensor_battery'', ''binary_sensor.guest_toilet_basin_xiaomi_home_occupancy_sensor_occupancy'', ''sensor.guest_toilet_basin_xiaomi_home_occupancy_sensor_battery'', ''sensor.guest_toilet_tado_availiabity'', ''binary_sensor.guest_toilet_heating_required'', ''switch.guest_toilet_mirror_led'', ''switch.guest_toilet_mirror_demister'', ''sensor.guest_toilet_mirror_robot_battery'', ''binary_sensor.guest_toilet_mirror_button_single_click'', ''binary_sensor.guest_toilet_mirror_button_double_click'', ''binary_sensor.guest_toilet_mirror_button_long_press'', ''sensor.guest_toilet_mirror_button_battery'', ''binary_sensor.guest_toilet_shower_motion_sensor_motion'', ''binary_sensor.guest_toilet_entrance_motion_sensor_motion'', ''switch.guest_toilet_wall_switch_1'', ''switch.guest_toilet_wall_switch_2'', ''switch.guest_toilet_floor_led'', ''switch.guest_toilet_extractor_wall_switch'', ''switch.guest_toilet_extractor'', ''light.guest_toilet_ceiling_light''] %}{% set temperature_entities = [''sensor.guest_toilet_temperature_sensor''] %}{% set unavailable_states = [''unavailable'', ''unknown'', ''none'', ''''] %}{% set ns = namespace(entities=[]) %}{% for entity in added_device_entities %}{% set entity_state = states(entity) %}{% if entity_state in unavailable_states or (entity in temperature_entities and is_number(entity_state) and (as_timestamp(now()) - as_timestamp(states[entity].last_changed)) >= 10800) %}{% set ns.entities = ns.entities + [entity] %}{% endif %}{% endfor %}{% if ns.entities %}on{% else %}off{% endif %}'
     attributes:
       value: '{% set added_device_entities = [''sensor.guest_toilet_temperature_sensor'', ''sensor.guest_toilet_temperature_sensor_battery'', ''sensor.guest_toilet_humidity_sensor'', ''binary_sensor.guest_toilet_shower'', ''sensor.guest_toilet_shower_motion_sensor_battery'', ''sensor.guest_toilet_entrance_motion_sensor_battery'', ''binary_sensor.guest_toilet_basin_xiaomi_home_occupancy_sensor_occupancy'', ''sensor.guest_toilet_basin_xiaomi_home_occupancy_sensor_battery'', ''sensor.guest_toilet_tado_availiabity'', ''binary_sensor.guest_toilet_heating_required'', ''switch.guest_toilet_mirror_led'', ''switch.guest_toilet_mirror_demister'', ''sensor.guest_toilet_mirror_robot_battery'', ''binary_sensor.guest_toilet_mirror_button_single_click'', ''binary_sensor.guest_toilet_mirror_button_double_click'', ''binary_sensor.guest_toilet_mirror_button_long_press'', ''sensor.guest_toilet_mirror_button_battery'', ''binary_sensor.guest_toilet_shower_motion_sensor_motion'', ''binary_sensor.guest_toilet_entrance_motion_sensor_motion'', ''switch.guest_toilet_wall_switch_1'', ''switch.guest_toilet_wall_switch_2'', ''switch.guest_toilet_floor_led'', ''switch.guest_toilet_extractor_wall_switch'', ''switch.guest_toilet_extractor'', ''light.guest_toilet_ceiling_light''] %}{% set temperature_entities = [''sensor.guest_toilet_temperature_sensor''] %}{% set unavailable_states = [''unavailable'', ''unknown'', ''none'', ''''] %}{% set ns = namespace(entities=[]) %}{% for entity in added_device_entities %}{% set entity_state = states(entity) %}{% if entity_state in unavailable_states or (entity in temperature_entities and is_number(entity_state) and (as_timestamp(now()) - as_timestamp(states[entity].last_changed)) >= 10800) %}{% set ns.entities = ns.entities + [entity] %}{% endif %}{% endfor %}{{ ns.entities | join(''\n'') }}'
 
-        '' +device %} {% endif %}{% endfor %}{{ns.unavail_devices}}'
 - binary_sensor:
   - name: Guest Toilet Low Battery
     state: '{% set state = states("sensor.guest_toilet_min_battery") %} {% if state == "unavailable" or state == "unknown" or int(state) > 20 %} off {% else%} on {% endif %}'

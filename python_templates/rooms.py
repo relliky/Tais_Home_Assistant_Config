@@ -47,17 +47,27 @@ def define_room_classes(RoomBase):
       self.add_device("0x00158d00054deda4",                self.room_name + " Stair",               'Motion Sensor',      "Aqara Motion and Illuminance Sensor")
       self.add_device("0x00158d00054a6f3a",                self.room_name + " Drawer",              'Motion Sensor',      "Aqara Motion and Illuminance Sensor")
       #self.add_device('50ec50df3056',                      self.room_name + " Bed Ceiling Light",   'Light',              'Mijia BLE Lights')
-      self.add_priority_failover_light(
-        self.room_name + " Bed Ceiling Light",
+      self.add_device(
         [
           "light.yeelink_cn_476355326_ceiling13_s_2_light",  # Xiaomi Home (preferred)
           "light.yeelink_ceiling13_40f4_light",              # Xiaomi MiOT
           "light.yeelight_ceiling13_0x1c649afe",             # Yeelight
         ],
+        self.room_name + " Bed Ceiling Light",
+        "Light",
+        "Priority Failover Light",
       )
 
-      #self.add_device("master_room_drawer_ceiling_light_xiaomi",self.room_name + " Drawer Ceiling Light",'Light',        "Generic Light") # MiIOT Auto
-      self.add_device("yeelink_cn_442976373_ceiling13_s_2_light",self.room_name + " Drawer Ceiling Light",'Light',        "Generic Light") # Xiaomi Home
+      self.add_device(
+        [
+          "light.yeelink_cn_442976373_ceiling13_s_2_light",  # Xiaomi Home (preferred)
+          "light.master_room_drawer_ceiling_light_xiaomi",  # Xiaomi MiOT
+          "light.yeelight_ceiling13_0x1a674875",            # Yeelight
+        ],
+        self.room_name + " Drawer Ceiling Light",
+        "Light",
+        "Priority Failover Light",
+      )
 
       self.add_device("hue_color_lamp_5",                  self.room_name + " Lamp 1",              'Light',              "Generic Light")
       self.add_device("hue_color_lamp_6",                  self.room_name + " Lamp 2",              'Light',              "Generic Light")
@@ -167,8 +177,8 @@ def define_room_classes(RoomBase):
       self.all_motion_sensors = self.non_bed_motion_sensors + self.bed_motion_sensors + self.toilet_motion_sensors
 
       self.inside_to_outside_timeout = 2*60
-      self.sleep_to_outside_timeout  = 5*60
-      self.inside_to_sleep_timeout   = 5*60
+      self.sleep_to_outside_timeout  = 10*60
+      self.inside_to_sleep_timeout   = 2*60
 
     def get_light_entities(self):
       super().get_light_entities()
@@ -319,8 +329,8 @@ def define_room_classes(RoomBase):
       self.add_device("linp_cn_blt_3_1oniskbboc802_es5b",  self.room_name + ' Basin Xiaomi Home',      'Motion Sensor',      "Linptech Occupancy Sensor ES5", integration='Xiaomi Home') # xiaomi home has more accurate states than gw3
 
       self.add_device('0x00158d000460247b',               self.room_name + ' Dressing Room',  'Motion Sensor',      'Aqara Motion and Illuminance Sensor')
-      #self.add_device('0x00158d00057b2b4c',               self.room_name + ' Basin',          'Motion Sensor',      'Aqara Motion and Illuminance Sensor')
-      #self.add_device('0x00158d00054750ca',               self.room_name + ' Shower',         'Motion Sensor',      'Aqara Motion and Illuminance Sensor')
+      self.add_device('0x00158d00057b2b4c',                self.room_name + ' Basin',          'Motion Sensor',      'Aqara Motion and Illuminance Sensor')
+      self.add_device('0x00158d00054750ca',                self.room_name + ' Shower',         'Motion Sensor',      'Aqara Motion and Illuminance Sensor')
       self.add_device('smart_switch_2005289130549690814648e1e91dcebd_outlet',
                                                            self.room_name + ' Floor LED',      'Switch',             'Generic Switch') # mss210_cebd_outlet
       self.add_device('0x04cf8cdf3c7cc9c4',                                 self.room_name + ' Mirror Sensor',         'Light Sensor',       'Xiaomi Light Detection Sensor To Mirror Sensor')
@@ -466,6 +476,7 @@ def define_room_classes(RoomBase):
       self.add_device('e4aaec80bc25_battery',           "Front Door Contact Battery", 'Battery',  'Generic Battery')
       self.add_device('front_door_battery',             "Ring Doorbell Battery",     'Battery',  'Generic Battery', smooth_battery=False)
       self.add_device('sonoff_1001e49ade_1',            "TTlock Gateway Power Switch", 'Switch',  'Generic Switch')
+      self.add_device('mss210_ef0f_outlet',              self.room_name + ' Floor Light', 'Switch', 'Generic Switch')
 
       #self.add_device('x1_battery_2',                               "Vaccum Online State",            'Vaccum Battery',      'Generic Battery')
       self.gui_ctl_entity_list += ['sensor.x1_battery_2'] # add to GUI
@@ -507,8 +518,10 @@ def define_room_classes(RoomBase):
       self.add_device("e4aaec4500e4",                       self.room_name + " Window",             'Window',        "Mijia2 Contact")
 
       self.add_device("kitchen_ceiling_light_hue",                  self.room_name + " Ceiling Light",'Light',              "Generic Light")
-      self.add_device("yeelink_cn_472898922_ceil30_s_2_light",      self.room_name + " Dining Light", 'Light',              "Generic Light")  # Xiaomi Home
-      #self.add_device("kitchen_dining_light_yeelight",              self.room_name + " Dining Light", 'Light',              "Generic Light") # Yeelight - go offline when device is roaming to another AP
+      self.add_device([
+        "light.yeelink_cn_472898922_ceil30_s_2_light",
+        "light.kitchen_dining_light_yeelight",
+      ], self.room_name + " Dining Light", 'Light', "Priority Failover Light")
       #self.add_device("kitchen_tv_led_magic_home",                  self.room_name + " TV LED",       'Light',              "Generic Light")
       self.add_device("kitchen_worktop_led_tuya",                   self.room_name + " Worktop LED",  'Light',              "Generic Light")
       self.add_automation('light.kitchen_worktop_led_tuya', 'Kitchen Worktop LED', "Wifi Device Reconnect When Unavailable", unavailable_period='00:05:00', unavailable_device_id='5d4612008415ae1ea9e70f675983e72e')
@@ -536,6 +549,7 @@ def define_room_classes(RoomBase):
     def get_light_entities(self):
       super().get_light_entities()
       # Light/Switch entities
+      self.lamps                   = [f"switch.{self.room_entity}_floor_light"]
       self.ceiling_lights          = [ f"light.{self.room_entity}_ceiling_light",
                                        f"light.{self.room_entity}_dining_light"]
       self.leds                    = [f"switch.{self.room_entity}_floor_led",
@@ -724,13 +738,14 @@ def define_room_classes(RoomBase):
                                      ]
       self.add_group('light', 'Living Room Floor Light 2', self.lr_floor_light_2)
 
-      self.add_device('mss210_ef0f_outlet',                  self.room_name + ' Floor Light 3','Switch',             'Generic Switch') # ef0f_29831979
       #self.add_device('smart_switch_2009117038613290829948e1e932ef0f_outlet',
       #                                                       self.room_name + ' Floor Light 3','Switch',             'Generic Switch') # ef0f_29831979_mss210_main_channel
       self.add_device('va2282557696',                        self.room_name,                   'Raditor',            'Tado Homekit')
-      #self.add_device("living_room_ceiling_light_yeelight",   self.room_name + ' Ceiling Light','Light',              "Generic Light") # Yeelight integration
-      #self.add_device("yeelink_ceil30_3a4b_light",            self.room_name + ' Ceiling Light','Light',              "Generic Light") # MiIoT Auto often disconnected
-      self.add_device("yeelink_cn_436905718_ceil30_s_2_light", self.room_name + ' Ceiling Light','Light',              "Generic Light")  # Xiaomi Home integration - often disconnect when using two HA instances
+      self.add_device([
+        "light.yeelink_cn_436905718_ceil30_s_2_light",
+        "light.yeelink_ceil30_3a4b_light",
+        "light.living_room_ceiling_light_yeelight",
+      ], self.room_name + ' Ceiling Light', 'Light', 'Priority Failover Light')
       self.add_automation('light.living_room_ceiling_light', 'Ceiling Light', "Wifi Device Reconnect When Unavailable", unavailable_period='00:05:00', unavailable_device_id='d21abe62c7f76149e534e5a63a9e772e')
 
       self.add_device('lock_ultra_f8',                     "Garden Door Lock",                'Lock',     'Generic Locks')   # Matter via Switchbot Hub - main usecase
@@ -770,8 +785,8 @@ def define_room_classes(RoomBase):
       self.entrance_motion_sensors = self.entrance_motion_sensors_no_door + [f"binary_sensor.{self.room_entity}_sliding_door"]
 
       self.inside_to_outside_timeout = 2*60
-      self.sleep_to_outside_timeout  = 3*60
-      self.inside_to_sleep_timeout   = 30*60
+      self.sleep_to_outside_timeout  = 10*60
+      self.inside_to_sleep_timeout   = 2*60
 
     def get_window_entities(self):
       super().get_window_entities()
@@ -804,7 +819,6 @@ def define_room_classes(RoomBase):
       super().get_light_entities()
       self.leds                    = [#"light.living_room_tv_led",
                                       #"light.living_room_sofa_led",
-                                      f"switch.{self.room_entity}_floor_light_3",
                                       ]
       self.lamps                   = [f"light.{ self.room_entity}_floor_light_1",
                                       f"light.{ self.room_entity}_floor_light_2",
@@ -1067,8 +1081,8 @@ def define_room_classes(RoomBase):
       self.all_motion_sensors = self.non_bed_motion_sensors + self.bed_motion_sensors + self.toilet_motion_sensors
 
       self.inside_to_outside_timeout = 2*60
-      self.sleep_to_outside_timeout  = 3*60
-      self.inside_to_sleep_timeout   = 30*60
+      self.sleep_to_outside_timeout  = 10*60
+      self.inside_to_sleep_timeout   = 2*60
 
     def get_light_entities(self):
       super().get_light_entities()
@@ -1245,8 +1259,8 @@ def define_room_classes(RoomBase):
       self.occupancy_override_default_timeout = '03:00:00'
 
       self.inside_to_outside_timeout = 2*60
-      self.sleep_to_outside_timeout  = 5*60
-      self.inside_to_sleep_timeout   = 30*60
+      self.sleep_to_outside_timeout  = 10*60
+      self.inside_to_sleep_timeout   = 2*60
 
     def get_tv_entities(self):
       super().get_tv_entities()
@@ -1317,7 +1331,7 @@ def define_room_classes(RoomBase):
       # Adaptive lighting
       self.al_light_list[0]["lights"] += self.ceiling_lights
       self.al_light_list[0]["sleep_brightness"]  = 1
-      self.al_light_list[0]["sleep_color_temp"]   = 2500
+      self.al_light_list[0]["sleep_color_temp"]   = 3000 # This toilet IKEA color lights brightness changes when temperature is too low at 1%
       self.al_light_list[0]["min_brightness"]    = 100   # This toilet is too dark, make it as bright as possible
 
 
@@ -1723,6 +1737,7 @@ def define_room_classes(RoomBase):
       # Adaptive lighting
       self.al_light_list[0]["lights"] += self.ceiling_lights
       self.al_light_list[0]["sleep_brightness"]  = 15
+      self.al_light_list[0]["sleep_color_temp"]   = 2700
 
   #  def gen_wall_button_single_automations(self):
   #    self.gen_a_button_toggle_automation( button_state_list=[ "1", "single", "single_left", "single_right", "single_center",

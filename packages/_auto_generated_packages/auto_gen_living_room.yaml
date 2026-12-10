@@ -33,34 +33,6 @@ adaptive_lighting:
   multi_light_intercept: true
   include_config_in_attributes: false
 automation:
-- alias: ZLB-LR Flex Wall Switch On Postion 1- Automatically Turn on the Wall Switch Back When Turned Off -Living Room
-  trigger:
-  - platform: state
-    entity_id: switch.0x00158d0008d8ead8_switch
-    to: 'off'
-  action:
-  - alias: Turn switch.0x00158d0008d8ead8_switch state=on
-    if:
-    - '{{ 1 == 1 }}'
-    then:
-      service: homeassistant.turn_on
-      entity_id: switch.0x00158d0008d8ead8_switch
-  - delay: 00:00:01
-  - alias: Turn switch.0x00158d0008d8ead8_switch state=on
-    if:
-    - '{{ 1 == 1 }}'
-    then:
-      service: homeassistant.turn_on
-      entity_id: switch.0x00158d0008d8ead8_switch
-  - delay: 00:00:01
-  - alias: Turn switch.0x00158d0008d8ead8_switch state=on
-    if:
-    - '{{ 1 == 1 }}'
-    then:
-      service: homeassistant.turn_on
-      entity_id: switch.0x00158d0008d8ead8_switch
-  mode: queued
-  id: automation.zlb_lr_flex_wall_switch_on_postion_1_automatically_turn_on_the_wall_switch_back_when_turned_off_living_room
 - alias: ZH-LR Set Radiator Valve Target Temperature Based on External Sensor Temperature Difference-Living Room
   triggers:
   - trigger: state
@@ -74,7 +46,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '32'
+    seconds: '22'
     trigger: time_pattern
   mode: single
   actions:
@@ -86,7 +58,7 @@ automation:
     - action: climate.set_temperature
       data:
         hvac_mode: heat
-        temperature: '{%set room_helper_entity = ''climate.living_room'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va2282557696'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | float(22) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
+        temperature: '{%set room_helper_entity = ''climate.living_room'' %}{%set tado_valve_entity  = ''climate.tado_smart_radiator_thermostat_va2282557696'' %}  {%set room_cur_temp      = state_attr(room_helper_entity, ''current_temperature'') | float %}  {%set room_target_temp   = state_attr(room_helper_entity, ''temperature'')         | float %}  {%set tado_cur_temp      = state_attr(tado_valve_entity,  ''current_temperature'') | float %}  {#diff = room_target_temp - room_cur_temp = tado_target_temp_nxt - tado_cur_temp #}{% set tado_target_temp_nxt = ((room_target_temp - room_cur_temp + tado_cur_temp) * 2) | round / 2 %} {# round to 0.5 #}{%set tado_target_temp_nxt_sat = [[tado_target_temp_nxt, 25]|min,5]|max %} {# set lower and upper limit to [5,25] #}{{tado_target_temp_nxt_sat}}'
       target:
         entity_id: climate.tado_smart_radiator_thermostat_va2282557696
     - delay: 00:05:00
@@ -100,8 +72,24 @@ automation:
   - trigger: state
     entity_id: light.living_room_ceiling_light
     to: unavailable
-    for: 00:02:00
+    for: 00:05:00
+    id: entity_unavailable
+  - trigger: homeassistant
+    event: start
+    id: homeassistant_start
+  - trigger: time_pattern
+    minutes: /30
+    id: periodic_check
   actions:
+  - if:
+    - condition: trigger
+      id: homeassistant_start
+    then:
+    - delay: 00:05:00
+  - condition: state
+    entity_id: light.living_room_ceiling_light
+    state: unavailable
+    for: 00:05:00
   - action: unifi.reconnect_client
     data:
       device_id: d21abe62c7f76149e534e5a63a9e772e
@@ -488,7 +476,7 @@ automation:
         condition: trigger
         id: TOGGLE_ALL_LIGHTS
       sequence:
-      - alias: Turn switch.living_room_floor_light_3 light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=toggle
+      - alias: Turn light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=toggle
         if:
         - '{{ 1 == 1 }}'
         then:
@@ -496,31 +484,28 @@ automation:
           - alias: 'toggle everything all together: if any entity is on, turn off all entities, otherwise turn on all entities'
             condition: state
             entity_id:
-            - switch.living_room_floor_light_3
             - light.living_room_floor_light_1
             - light.living_room_floor_light_2
             - light.living_room_ceiling_light
             state: 'on'
             match: any
           then:
-            alias: Turn switch.living_room_floor_light_3 light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=off
+            alias: Turn light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=off
             if:
             - '{{ 1 == 1 }}'
             then:
-              service: homeassistant.turn_off
+              service: light.turn_off
               entity_id:
-              - switch.living_room_floor_light_3
               - light.living_room_floor_light_1
               - light.living_room_floor_light_2
               - light.living_room_ceiling_light
           else:
-            alias: Turn switch.living_room_floor_light_3 light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=on
+            alias: Turn light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=on
             if:
             - '{{ 1 == 1 }}'
             then:
-              service: homeassistant.turn_on
+              service: light.turn_on
               entity_id:
-              - switch.living_room_floor_light_3
               - light.living_room_floor_light_1
               - light.living_room_floor_light_2
               - light.living_room_ceiling_light
@@ -882,64 +867,6 @@ automation:
             then:
               service: homeassistant.turn_on
               entity_id: switch.living_room_desk_screen_led
-    - conditions:
-        condition: trigger
-        id: TOGGLE_LEDS
-      sequence:
-      - alias: Turn switch.living_room_floor_light_3 state=toggle
-        if:
-        - '{{ 1 == 1 }}'
-        then:
-          if:
-          - alias: 'toggle everything all together: if any entity is on, turn off all entities, otherwise turn on all entities'
-            condition: state
-            entity_id:
-            - switch.living_room_floor_light_3
-            state: 'on'
-            match: any
-          then:
-            alias: Turn switch.living_room_floor_light_3 state=off
-            if:
-            - '{{ 1 == 1 }}'
-            then:
-              service: homeassistant.turn_off
-              entity_id:
-              - switch.living_room_floor_light_3
-          else:
-            alias: Turn switch.living_room_floor_light_3 state=on
-            if:
-            - '{{ 1 == 1 }}'
-            then:
-              service: homeassistant.turn_on
-              entity_id:
-              - switch.living_room_floor_light_3
-    - conditions:
-        condition: trigger
-        id: CYCLE_LEDS
-      sequence:
-      - alias: Turn switch.living_room_floor_light_3 state=cycle_led
-        if:
-        - '{{ 1 == 1 }}'
-        then:
-          service: script.do_nothing
-    - conditions:
-        condition: trigger
-        id: INCREMENT_LEDS
-      sequence:
-      - alias: Turn switch.living_room_floor_light_3 state=increment
-        if:
-        - '{{ 1 == 1 }}'
-        then:
-          service: script.do_nothing
-    - conditions:
-        condition: trigger
-        id: DECREMENT_LEDS
-      sequence:
-      - alias: Turn switch.living_room_floor_light_3 state=decrement
-        if:
-        - '{{ 1 == 1 }}'
-        then:
-          service: script.do_nothing
     - conditions:
         condition: trigger
         id: TOGGLE_TV_POWER
@@ -1421,7 +1348,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '55'
+    seconds: '27'
     trigger: time_pattern
   conditions:
   - condition: state
@@ -1437,7 +1364,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: switch.adaptive_lighting_sleep_mode_living_room
       state: 'off'
@@ -1738,7 +1665,7 @@ automation:
       entity_id: sensor.met_office_cambridge_city_airport_temperature_3_hourly
       above: '15'
     - condition: template
-      value_template: '{{ now().month > 4 and now().month < 9 }}'
+      value_template: '{{ now().month > 4 and now().month < 10 }}'
     - condition: state
       entity_id: switch.adaptive_lighting_sleep_mode_living_room
       state: 'off'
@@ -1796,21 +1723,9 @@ automation:
               entity_id: input_boolean.led_control_intense_light_summer_living_room
               state: 'on'
             then:
-              alias: Turn switch.living_room_floor_light_3 state=on
-              if:
-              - '{{ 1 == 1 }}'
-              then:
-                service: homeassistant.turn_on
-                entity_id:
-                - switch.living_room_floor_light_3
+              service: script.do_nothing
             else:
-              alias: Turn switch.living_room_floor_light_3 state=off
-              if:
-              - '{{ 1 == 1 }}'
-              then:
-                service: homeassistant.turn_off
-                entity_id:
-                - switch.living_room_floor_light_3
+              service: script.do_nothing
     else:
       alias: If it is bright afternoon
       if:
@@ -1873,21 +1788,9 @@ automation:
                 entity_id: input_boolean.led_control_moderate_light_outdoor_living_room
                 state: 'on'
               then:
-                alias: Turn switch.living_room_floor_light_3 state=on
-                if:
-                - '{{ 1 == 1 }}'
-                then:
-                  service: homeassistant.turn_on
-                  entity_id:
-                  - switch.living_room_floor_light_3
+                service: script.do_nothing
               else:
-                alias: Turn switch.living_room_floor_light_3 state=off
-                if:
-                - '{{ 1 == 1 }}'
-                then:
-                  service: homeassistant.turn_off
-                  entity_id:
-                  - switch.living_room_floor_light_3
+                service: script.do_nothing
       else:
         alias: If it is bright afternoon
         if:
@@ -1950,21 +1853,9 @@ automation:
                   entity_id: input_boolean.led_control_low_light_outdoor_living_room
                   state: 'on'
                 then:
-                  alias: Turn switch.living_room_floor_light_3 state=on
-                  if:
-                  - '{{ 1 == 1 }}'
-                  then:
-                    service: homeassistant.turn_on
-                    entity_id:
-                    - switch.living_room_floor_light_3
+                  service: script.do_nothing
                 else:
-                  alias: Turn switch.living_room_floor_light_3 state=off
-                  if:
-                  - '{{ 1 == 1 }}'
-                  then:
-                    service: homeassistant.turn_off
-                    entity_id:
-                    - switch.living_room_floor_light_3
+                  service: script.do_nothing
         else:
           alias: If it is bright afternoon
           if:
@@ -2025,21 +1916,9 @@ automation:
                     entity_id: input_boolean.led_control_sleep_mode_living_room
                     state: 'on'
                   then:
-                    alias: Turn switch.living_room_floor_light_3 state=on
-                    if:
-                    - '{{ 1 == 1 }}'
-                    then:
-                      service: homeassistant.turn_on
-                      entity_id:
-                      - switch.living_room_floor_light_3
+                    service: script.do_nothing
                   else:
-                    alias: Turn switch.living_room_floor_light_3 state=off
-                    if:
-                    - '{{ 1 == 1 }}'
-                    then:
-                      service: homeassistant.turn_off
-                      entity_id:
-                      - switch.living_room_floor_light_3
+                    service: script.do_nothing
           else:
             alias: Default
             service: script.do_nothing
@@ -2054,7 +1933,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '4'
+    seconds: '33'
     trigger: time_pattern
   condition:
   - condition: state
@@ -2103,13 +1982,7 @@ automation:
             entity_id:
             - light.living_room_floor_light_1
             - light.living_room_floor_light_2
-        - alias: Turn switch.living_room_floor_light_3 state=off
-          if:
-          - '{{ 1 == 1 }}'
-          then:
-            service: homeassistant.turn_off
-            entity_id:
-            - switch.living_room_floor_light_3
+        - service: script.do_nothing
         - alias: Turn media_player.living_room_tv
           if:
           - '{{ 1 == 1 }}'
@@ -2192,7 +2065,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '6'
+    seconds: '51'
     trigger: time_pattern
   action:
   - condition: state
@@ -2613,7 +2486,7 @@ automation:
         condition: trigger
         id: TOGGLE_ALL_LIGHTS
       sequence:
-      - alias: Turn switch.living_room_floor_light_3 light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=toggle
+      - alias: Turn light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=toggle
         if:
         - '{{ 1 == 1 }}'
         then:
@@ -2621,31 +2494,28 @@ automation:
           - alias: 'toggle everything all together: if any entity is on, turn off all entities, otherwise turn on all entities'
             condition: state
             entity_id:
-            - switch.living_room_floor_light_3
             - light.living_room_floor_light_1
             - light.living_room_floor_light_2
             - light.living_room_ceiling_light
             state: 'on'
             match: any
           then:
-            alias: Turn switch.living_room_floor_light_3 light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=off
+            alias: Turn light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=off
             if:
             - '{{ 1 == 1 }}'
             then:
-              service: homeassistant.turn_off
+              service: light.turn_off
               entity_id:
-              - switch.living_room_floor_light_3
               - light.living_room_floor_light_1
               - light.living_room_floor_light_2
               - light.living_room_ceiling_light
           else:
-            alias: Turn switch.living_room_floor_light_3 light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=on
+            alias: Turn light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=on
             if:
             - '{{ 1 == 1 }}'
             then:
-              service: homeassistant.turn_on
+              service: light.turn_on
               entity_id:
-              - switch.living_room_floor_light_3
               - light.living_room_floor_light_1
               - light.living_room_floor_light_2
               - light.living_room_ceiling_light
@@ -3007,64 +2877,6 @@ automation:
             then:
               service: homeassistant.turn_on
               entity_id: switch.living_room_desk_screen_led
-    - conditions:
-        condition: trigger
-        id: TOGGLE_LEDS
-      sequence:
-      - alias: Turn switch.living_room_floor_light_3 state=toggle
-        if:
-        - '{{ 1 == 1 }}'
-        then:
-          if:
-          - alias: 'toggle everything all together: if any entity is on, turn off all entities, otherwise turn on all entities'
-            condition: state
-            entity_id:
-            - switch.living_room_floor_light_3
-            state: 'on'
-            match: any
-          then:
-            alias: Turn switch.living_room_floor_light_3 state=off
-            if:
-            - '{{ 1 == 1 }}'
-            then:
-              service: homeassistant.turn_off
-              entity_id:
-              - switch.living_room_floor_light_3
-          else:
-            alias: Turn switch.living_room_floor_light_3 state=on
-            if:
-            - '{{ 1 == 1 }}'
-            then:
-              service: homeassistant.turn_on
-              entity_id:
-              - switch.living_room_floor_light_3
-    - conditions:
-        condition: trigger
-        id: CYCLE_LEDS
-      sequence:
-      - alias: Turn switch.living_room_floor_light_3 state=cycle_led
-        if:
-        - '{{ 1 == 1 }}'
-        then:
-          service: script.do_nothing
-    - conditions:
-        condition: trigger
-        id: INCREMENT_LEDS
-      sequence:
-      - alias: Turn switch.living_room_floor_light_3 state=increment
-        if:
-        - '{{ 1 == 1 }}'
-        then:
-          service: script.do_nothing
-    - conditions:
-        condition: trigger
-        id: DECREMENT_LEDS
-      sequence:
-      - alias: Turn switch.living_room_floor_light_3 state=decrement
-        if:
-        - '{{ 1 == 1 }}'
-        then:
-          service: script.do_nothing
     - conditions:
         condition: trigger
         id: TOGGLE_TV_POWER
@@ -3995,7 +3807,7 @@ automation:
         condition: trigger
         id: TOGGLE_ALL_LIGHTS
       sequence:
-      - alias: Turn switch.living_room_floor_light_3 light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=toggle
+      - alias: Turn light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=toggle
         if:
         - '{{ 1 == 1 }}'
         then:
@@ -4003,31 +3815,28 @@ automation:
           - alias: 'toggle everything all together: if any entity is on, turn off all entities, otherwise turn on all entities'
             condition: state
             entity_id:
-            - switch.living_room_floor_light_3
             - light.living_room_floor_light_1
             - light.living_room_floor_light_2
             - light.living_room_ceiling_light
             state: 'on'
             match: any
           then:
-            alias: Turn switch.living_room_floor_light_3 light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=off
+            alias: Turn light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=off
             if:
             - '{{ 1 == 1 }}'
             then:
-              service: homeassistant.turn_off
+              service: light.turn_off
               entity_id:
-              - switch.living_room_floor_light_3
               - light.living_room_floor_light_1
               - light.living_room_floor_light_2
               - light.living_room_ceiling_light
           else:
-            alias: Turn switch.living_room_floor_light_3 light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=on
+            alias: Turn light.living_room_floor_light_1 light.living_room_floor_light_2 light.living_room_ceiling_light state=on
             if:
             - '{{ 1 == 1 }}'
             then:
-              service: homeassistant.turn_on
+              service: light.turn_on
               entity_id:
-              - switch.living_room_floor_light_3
               - light.living_room_floor_light_1
               - light.living_room_floor_light_2
               - light.living_room_ceiling_light
@@ -4389,64 +4198,6 @@ automation:
             then:
               service: homeassistant.turn_on
               entity_id: switch.living_room_desk_screen_led
-    - conditions:
-        condition: trigger
-        id: TOGGLE_LEDS
-      sequence:
-      - alias: Turn switch.living_room_floor_light_3 state=toggle
-        if:
-        - '{{ 1 == 1 }}'
-        then:
-          if:
-          - alias: 'toggle everything all together: if any entity is on, turn off all entities, otherwise turn on all entities'
-            condition: state
-            entity_id:
-            - switch.living_room_floor_light_3
-            state: 'on'
-            match: any
-          then:
-            alias: Turn switch.living_room_floor_light_3 state=off
-            if:
-            - '{{ 1 == 1 }}'
-            then:
-              service: homeassistant.turn_off
-              entity_id:
-              - switch.living_room_floor_light_3
-          else:
-            alias: Turn switch.living_room_floor_light_3 state=on
-            if:
-            - '{{ 1 == 1 }}'
-            then:
-              service: homeassistant.turn_on
-              entity_id:
-              - switch.living_room_floor_light_3
-    - conditions:
-        condition: trigger
-        id: CYCLE_LEDS
-      sequence:
-      - alias: Turn switch.living_room_floor_light_3 state=cycle_led
-        if:
-        - '{{ 1 == 1 }}'
-        then:
-          service: script.do_nothing
-    - conditions:
-        condition: trigger
-        id: INCREMENT_LEDS
-      sequence:
-      - alias: Turn switch.living_room_floor_light_3 state=increment
-        if:
-        - '{{ 1 == 1 }}'
-        then:
-          service: script.do_nothing
-    - conditions:
-        condition: trigger
-        id: DECREMENT_LEDS
-      sequence:
-      - alias: Turn switch.living_room_floor_light_3 state=decrement
-        if:
-        - '{{ 1 == 1 }}'
-        then:
-          service: script.do_nothing
     - conditions:
         condition: trigger
         id: TOGGLE_TV_POWER
@@ -4950,13 +4701,7 @@ automation:
               service: light.turn_on
               entity_id:
               - light.living_room_ceiling_light
-          - alias: Turn switch.living_room_floor_light_3 state=on
-            if:
-            - '{{ 1 == 1 }}'
-            then:
-              service: homeassistant.turn_on
-              entity_id:
-              - switch.living_room_floor_light_3
+          - service: script.do_nothing
           - alias: Turn media_player.living_room_tv
             if:
             - '{{ 1 == 1 }}'
@@ -4991,13 +4736,7 @@ automation:
               entity_id:
               - light.living_room_floor_light_1
               - light.living_room_floor_light_2
-          - alias: Turn switch.living_room_floor_light_3 state=off
-            if:
-            - '{{ 1 == 1 }}'
-            then:
-              service: homeassistant.turn_off
-              entity_id:
-              - switch.living_room_floor_light_3
+          - service: script.do_nothing
           - alias: Turn light.living_room_ceiling_light state=on
             if:
             - '{{ 1 == 1 }}'
@@ -5046,13 +4785,7 @@ automation:
               entity_id:
               - light.living_room_floor_light_1
               - light.living_room_floor_light_2
-          - alias: Turn switch.living_room_floor_light_3 state=on
-            if:
-            - '{{ 1 == 1 }}'
-            then:
-              service: homeassistant.turn_on
-              entity_id:
-              - switch.living_room_floor_light_3
+          - service: script.do_nothing
     - conditions:
       - condition: state
         entity_id: input_select.living_room_scene
@@ -5063,13 +4796,7 @@ automation:
         - '{{ 1 == 1 }}'
         then:
         - parallel:
-          - alias: Turn switch.living_room_floor_light_3 state=on
-            if:
-            - '{{ 1 == 1 }}'
-            then:
-              service: homeassistant.turn_on
-              entity_id:
-              - switch.living_room_floor_light_3
+          - service: script.do_nothing
     - conditions:
       - condition: state
         entity_id: input_select.living_room_scene
@@ -5087,7 +4814,6 @@ automation:
             - light.living_room_3_head_lamp_2
             - light.living_room_3_head_lamp_3
             - light.living_room_ceiling_light
-            - switch.living_room_floor_light_3
             state: 'off'
             rgb: non_rgb_only
         - service: pyscript.turn_rgb_light
@@ -5098,7 +4824,6 @@ automation:
             - light.living_room_3_head_lamp_2
             - light.living_room_3_head_lamp_3
             - light.living_room_ceiling_light
-            - switch.living_room_floor_light_3
         - alias: Turn media_player.living_room_tv
           if:
           - '{{ 1 == 1 }}'
@@ -5208,13 +4933,7 @@ automation:
               entity_id:
               - light.living_room_floor_light_1
               - light.living_room_floor_light_2
-          - alias: Turn switch.living_room_floor_light_3 state=off
-            if:
-            - '{{ 1 == 1 }}'
-            then:
-              service: homeassistant.turn_off
-              entity_id:
-              - switch.living_room_floor_light_3
+          - service: script.do_nothing
           - alias: Turn media_player.living_room_tv
             if:
             - '{{ 1 == 1 }}'
@@ -5241,7 +4960,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /30
-    seconds: '15'
+    seconds: '29'
     trigger: time_pattern
   action:
   - condition: state
@@ -5266,6 +4985,50 @@ automation:
           entity_id:
           - media_player.living_room_sonos
   id: automation.zm_lr_sonos_pause_playing_after_people_left_living_room
+- alias: ZLB-LR Wall Switch - Single Press - Toggle Ceiling Light-Living Room
+  trigger:
+  - platform: state
+    entity_id:
+    - sensor.living_room_wall_button
+    - sensor.living_room_wall_button_2
+    to:
+    - '1'
+    - single
+    - single_left
+    - single_right
+    - single_center
+    - button_1_single
+    - button_2_single
+    - button_3_single
+  action:
+  - alias: Turn light.living_room_ceiling_light state=toggle
+    if:
+    - '{{ 1 == 1 }}'
+    then:
+      if:
+      - alias: 'toggle everything all together: if any entity is on, turn off all entities, otherwise turn on all entities'
+        condition: state
+        entity_id:
+        - light.living_room_ceiling_light
+        state: 'on'
+        match: any
+      then:
+        alias: Turn light.living_room_ceiling_light state=off
+        if:
+        - '{{ 1 == 1 }}'
+        then:
+          service: light.turn_off
+          entity_id:
+          - light.living_room_ceiling_light
+      else:
+        alias: Turn light.living_room_ceiling_light state=on
+        if:
+        - '{{ 1 == 1 }}'
+        then:
+          service: light.turn_on
+          entity_id:
+          - light.living_room_ceiling_light
+  id: automation.zlb_lr_wall_switch_single_press_toggle_ceiling_light_living_room
 - alias: ZLB-LR Wall Switch - Double Click - Leave Room and Turn Off Everything-Living Room
   trigger:
   - platform: state
@@ -5307,7 +5070,7 @@ automation:
     platform: state
     to: 'on'
     for:
-      seconds: 1800
+      seconds: 120
   - entity_id: group.living_room_motion_group
     platform: state
     to: 'off'
@@ -5320,11 +5083,11 @@ automation:
     platform: state
     to: 'off'
     for:
-      seconds: 180
+      seconds: 600
   - trigger: homeassistant
     event: start
   - minutes: /3
-    seconds: '40'
+    seconds: '58'
     trigger: time_pattern
   action:
   - choose:
@@ -5401,7 +5164,7 @@ automation:
         entity_id: input_boolean.living_room_sleep_time
         state: 'on'
       - condition: template
-        value_template: '{{ is_state(''input_select.living_room_occupancy'', ''Stayed Inside'') and (as_timestamp(now()) - as_timestamp(states[''input_select.living_room_occupancy''].last_changed)) > 1800 }}'
+        value_template: '{{ is_state(''input_select.living_room_occupancy'', ''Stayed Inside'') and (as_timestamp(now()) - as_timestamp(states[''input_select.living_room_occupancy''].last_changed)) > 120 }}'
       sequence:
       - service: input_select.select_option
         target:
@@ -5451,7 +5214,7 @@ automation:
         entity_id: input_select.living_room_occupancy
         state: In Sleep
       - condition: template
-        value_template: '{{ is_state(''group.living_room_motion_group'', ''off'') and (as_timestamp(now()) - as_timestamp(states[''group.living_room_motion_group''].last_changed)) > 180 }}'
+        value_template: '{{ is_state(''group.living_room_motion_group'', ''off'') and (as_timestamp(now()) - as_timestamp(states[''group.living_room_motion_group''].last_changed)) > 600 }}'
       sequence:
       - service: input_select.select_option
         target:
@@ -5520,7 +5283,7 @@ automation:
   - trigger: homeassistant
     event: start
   - minutes: /10
-    seconds: '9'
+    seconds: '52'
     trigger: time_pattern
   action:
   - choose:
@@ -5588,7 +5351,7 @@ automation:
     then:
       service: homeassistant.turn_off
       entity_id: switch.living_room_gateway_power
-  - delay: 00:00:02
+  - delay: 00:00:03
   - alias: Turn switch.living_room_gateway_power state=on
     if:
     - '{{ 1 == 1 }}'
@@ -5601,7 +5364,7 @@ automation:
   - platform: state
     entity_id: light.kitchen_worktop_led
     to: unavailable
-    for: 00:03:00
+    for: 01:00:00
   action:
   - service: script.notify_alexa_speakers_and_phones
     data:
@@ -5669,7 +5432,6 @@ input_select:
     - Idle
     - Hue
     - Lamp LED White
-    - LED White
     - All White
     - Ceiling Light White
     - All Off
@@ -5879,13 +5641,6 @@ sensor:
   state_characteristic: median
   max_age:
     hours: 24
-- name: Garden Door Lock Battery Median
-  platform: statistics
-  entity_id: sensor.lock_ultra_silver_battery
-  precision: 0
-  state_characteristic: median
-  max_age:
-    hours: 24
 - name: Garden Door Handle Battery Median
   platform: statistics
   entity_id: sensor.isa_cn_blt_3_1nu4c6j88c002_dw2hl_battery_level_p_3_1
@@ -5926,9 +5681,6 @@ switch:
 - platform: group
   name: Living Room Gateway Power
   entities: switch.sonoff_1001e49906_1
-- platform: group
-  name: Living Room Floor Light 3
-  entities: switch.mss210_ef0f_outlet
 cover:
 - platform: group
   name: Living Room Curtain 1
@@ -5969,12 +5721,19 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_door_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room Door Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_door_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Living Room Door Xiaomi Home Occupancy Sensor Occupancy
     state: '{% if states.sensor["linp_cn_blt_3_1kdf3f5aokk00_es2_no_one_duration_p_2_1079"].state == ''unavailable'' or states.sensor["linp_cn_blt_3_1kdf3f5aokk00_es2_no_one_duration_p_2_1079"].state  == ''unknown''%}
@@ -5995,12 +5754,19 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_door_xiaomi_home_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room Door Xiaomi Home Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_door_xiaomi_home_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Living Room TV Occupancy Sensor Occupancy
     state: '{% if states.sensor["403059d98baf_no_one_duration"].state == ''unavailable'' or states.sensor["403059d98baf_no_one_duration"].state  == ''unknown''%}
@@ -6021,12 +5787,19 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_tv_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room TV Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_tv_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Living Room TV Xiaomi Home Occupancy Sensor Occupancy
     state: '{% if states.sensor["xiaomi_cn_blt_3_1kfc93o04kc00_03_no_one_duration_p_2_1082"].state == ''unavailable'' or states.sensor["xiaomi_cn_blt_3_1kfc93o04kc00_03_no_one_duration_p_2_1082"].state  == ''unknown''%}
@@ -6047,12 +5820,19 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_tv_xiaomi_home_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room TV Xiaomi Home Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_tv_xiaomi_home_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Living Room Desk Occupancy Sensor Occupancy
     state: '{% if states.sensor["d44867b89dd3_no_one_duration"].state == ''unavailable'' or states.sensor["d44867b89dd3_no_one_duration"].state  == ''unknown''%}
@@ -6073,12 +5853,19 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_desk_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room Desk Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_desk_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Living Room Desk Xiaomi Home Occupancy Sensor Occupancy
     state: '{% if states.sensor["xiaomi_cn_blt_3_1icm36tbg4s04_03_no_one_duration_p_2_1082"].state == ''unavailable'' or states.sensor["xiaomi_cn_blt_3_1icm36tbg4s04_03_no_one_duration_p_2_1082"].state  == ''unknown''%}
@@ -6099,12 +5886,19 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_desk_xiaomi_home_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room Desk Xiaomi Home Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_desk_xiaomi_home_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Living Room Sofa Occupancy Sensor Occupancy
     state: '{% if states.sensor["403059d9505f_no_one_duration"].state == ''unavailable'' or states.sensor["403059d9505f_no_one_duration"].state  == ''unknown''%}
@@ -6125,12 +5919,19 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_sofa_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room Sofa Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_sofa_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - binary_sensor:
   - name: Living Room Sofa Xiaomi Home Occupancy Sensor Occupancy
     state: '{% if states.sensor["xiaomi_cn_blt_3_1kfc8s5c0kc00_03_no_one_duration_p_2_1082"].state == ''unavailable'' or states.sensor["xiaomi_cn_blt_3_1kfc8s5c0kc00_03_no_one_duration_p_2_1082"].state  == ''unknown''%}
@@ -6151,50 +5952,78 @@ template:
 
       '
     device_class: occupancy
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_sofa_xiaomi_home_occupancy_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room Sofa Xiaomi Home Occupancy Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_sofa_xiaomi_home_occupancy_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_entrance_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room Entrance Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_entrance_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Living Room Temperature Sensor 1
     unit_of_measurement: "\xB0C"
-    state: '{{states.sensor["1c34f1acbb16_temperature"].state | float(22) | round(1)}}'
-- sensor:
+    state: '{{states.sensor["1c34f1acbb16_temperature"].state | round(1)}}'
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_temperature_sensor_1_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room Temperature Sensor 1 Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_temperature_sensor_1_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Living Room Humidity Sensor 1
     unit_of_measurement: '%'
-    state: '{{states.sensor["1c34f1acbb16_humidity"].state | float(40) | round(1)}}'
+    state: '{{states.sensor["1c34f1acbb16_humidity"].state | round(1)}}'
 - sensor:
   - name: Living Room Temperature Sensor 2
     unit_of_measurement: "\xB0C"
-    state: '{{states.sensor["a4c1381d6ddb_temperature"].state | float(22) | round(1)}}'
-- sensor:
+    state: '{{states.sensor["a4c1381d6ddb_temperature"].state | round(1)}}'
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_temperature_sensor_2_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room Temperature Sensor 2 Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_temperature_sensor_2_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Living Room Humidity Sensor 2
     unit_of_measurement: '%'
-    state: '{{states.sensor["a4c1381d6ddb_humidity"].state | float(40) | round(1)}}'
+    state: '{{states.sensor["a4c1381d6ddb_humidity"].state | round(1)}}'
 - sensor:
   - name: Living Room Temperature Sensor
     unit_of_measurement: "\xB0C"
-    state: '{% if   states(''sensor.living_room_temperature_sensor_1'') != ''unavailable'' and states(''sensor.living_room_temperature_sensor_2'') == ''unavailable'' %}{{states(''sensor.living_room_temperature_sensor_1'')}}{% elif states(''sensor.living_room_temperature_sensor_1'') == ''unavailable'' and states(''sensor.living_room_temperature_sensor_2'') != ''unavailable'' %}{{states(''sensor.living_room_temperature_sensor_2'')}}{% else %}{% set sensor_1 = states(''sensor.living_room_temperature_sensor_1'') | float(22) | round(1) %}{% set sensor_2 = states(''sensor.living_room_temperature_sensor_2'') | float(22) | round(1) %}{% if sensor_1 < 1.0 or sensor_2 < 1.0 or (sensor_1 + sensor_2) < 1.0 %}22.0{% else %}{{ ((sensor_1 + sensor_2) / 2) | round(1) }}{% endif %}{% endif %}'
+    state: '{% set unavailable_states = [''unknown'', ''unavailable'', ''none'', ''''] %}{% set sensor_1_state = states(''sensor.living_room_temperature_sensor_1'') %}{% set sensor_2_state = states(''sensor.living_room_temperature_sensor_2'') %}{% if sensor_1_state in unavailable_states and sensor_2_state in unavailable_states %}unavailable{% elif sensor_1_state in unavailable_states %}{{ sensor_2_state | float | round(1) }}{% elif sensor_2_state in unavailable_states %}{{ sensor_1_state | float | round(1) }}{% else %}{% set sensor_1 = sensor_1_state | float %}{% set sensor_2 = sensor_2_state | float %}{{ ((sensor_1 + sensor_2) / 2) | round(1) }}{% endif %}'
 - sensor:
   - name: Living Room Wall Button
     state: '{{states.sensor["0x00158d0008d8ead8_action"].state}}'
@@ -6202,54 +6031,333 @@ template:
   - name: Living Room East Side Light Sensor
     state: '{{states.sensor["0x04cf8cdf3c7b560f_illuminance"].state}}'
     unit_of_measurement: lx
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_east_side_light_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room East Side Light Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_east_side_light_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Living Room Light Intensity
     unit_of_measurement: '%'
     icon: mdi:eye
     state: "\n                    {% set lux = states('sensor.0x04cf8cdf3c7b560f_illuminance_15_min_moving_average') | float(0) %}\n\n                    {# Map max expected daylight (70,000 lx) down to a 0-1 scale #}\n                    {# y represents Relative Luminance (0.0 to 1.0) #}\n                    {% set y = lux / 70000 %}\n                    {% if y <= 0 %}\n                      0\n                    {% elif y <= 0.008856 %}\n                      {# LINEAR TAIL FOR DEEP SHADOWS #}\n                      {# 0.008856 is exactly (6/29)^3. It is the intersection threshold. #}\n                      {# 903.3 is exactly (29/3)^3. It is the slope that perfectly matches the curve below. #}\n                      {{ (y * 903.3) | round(1) }}\n                    {% else %}\n                      {# STEVENS' POWER LAW CUBE ROOT CURVE FOR DAYLIGHT #}\n                      {# 116 and 16 are scaling factors ensuring that when y=1, output is exactly 100 #}\n                      {% set perceived = ((y ** (1/3)) * 116) - 16 %}\n\n                      {# Cap at 100% in case a summer glare pushes lux over 70,000 #}\n                      {{ ([perceived, 100] | min) | round(1) }}\n                    {% endif %}"
-- sensor:
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_window_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room Window Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_window_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.living_room_sliding_door_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Living Room Sliding Door Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.living_room_sliding_door_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.boiler_room_motion_sensor_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Boiler Room Motion Sensor Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.boiler_room_motion_sensor_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - sensor:
   - name: Living Room Tado Availiabity
     unit_of_measurement: "\xB0C"
-    state: '{{states("sensor.tado_smart_radiator_thermostat_va2282557696_current_temperature") | float(22) | round(1)}}'
+    state: '{{states("sensor.tado_smart_radiator_thermostat_va2282557696_current_temperature") | round(1)}}'
 - binary_sensor:
   - name: Living Room Heating Required
     state: '{% set climate = "climate.tado_smart_radiator_thermostat_va2282557696" %}{% if states(climate) == "unavailable" or states(climate) == "off" or (state_attr(climate, "temperature") <= state_attr(climate, "current_temperature"))  %}off{% else %} on{% endif %}'
-- sensor:
+- light:
+  - name: Living Room Ceiling Light
+    unique_id: living_room_ceiling_light_priority_failover
+    default_entity_id: light.living_room_ceiling_light
+    availability: '{{ has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') or has_value(''light.yeelink_ceil30_3a4b_light'') or has_value(''light.living_room_ceiling_light_yeelight'') }}'
+    state: '{% set entity = ''light.yeelink_cn_436905718_ceil30_s_2_light'' if has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') else ''light.yeelink_ceil30_3a4b_light'' if has_value(''light.yeelink_ceil30_3a4b_light'') else ''light.living_room_ceiling_light_yeelight'' if has_value(''light.living_room_ceiling_light_yeelight'') else ''none'' %}{{ states(entity) if entity != ''none'' else ''unavailable'' }}'
+    level: '{% set entity = ''light.yeelink_cn_436905718_ceil30_s_2_light'' if has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') else ''light.yeelink_ceil30_3a4b_light'' if has_value(''light.yeelink_ceil30_3a4b_light'') else ''light.living_room_ceiling_light_yeelight'' if has_value(''light.living_room_ceiling_light_yeelight'') else ''none'' %}{{ state_attr(entity, ''brightness'') | int(0) if entity != ''none'' else 0 }}'
+    temperature: '{% set entity = ''light.yeelink_cn_436905718_ceil30_s_2_light'' if has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') else ''light.yeelink_ceil30_3a4b_light'' if has_value(''light.yeelink_ceil30_3a4b_light'') else ''light.living_room_ceiling_light_yeelight'' if has_value(''light.living_room_ceiling_light_yeelight'') else ''none'' %}{% set kelvin = state_attr(entity, ''color_temp_kelvin'') if entity != ''none'' else none %}{% if entity != ''none'' and state_attr(entity, ''color_temp'') is not none %}{{ state_attr(entity, ''color_temp'') }}{% elif kelvin is not none and kelvin | float(0) > 0 %}{{ (1000000 / (kelvin | float)) | int }}{% else %}{{ none }}{% endif %}'
+    min_mireds: '{% set entity = ''light.yeelink_cn_436905718_ceil30_s_2_light'' if has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') else ''light.yeelink_ceil30_3a4b_light'' if has_value(''light.yeelink_ceil30_3a4b_light'') else ''light.living_room_ceiling_light_yeelight'' if has_value(''light.living_room_ceiling_light_yeelight'') else ''none'' %}{% set kelvin = state_attr(entity, ''max_color_temp_kelvin'') if entity != ''none'' else none %}{{ (1000000 / (kelvin | float)) | int if kelvin is not none and kelvin | float(0) > 0 else 153 }}'
+    max_mireds: '{% set entity = ''light.yeelink_cn_436905718_ceil30_s_2_light'' if has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') else ''light.yeelink_ceil30_3a4b_light'' if has_value(''light.yeelink_ceil30_3a4b_light'') else ''light.living_room_ceiling_light_yeelight'' if has_value(''light.living_room_ceiling_light_yeelight'') else ''none'' %}{% set kelvin = state_attr(entity, ''min_color_temp_kelvin'') if entity != ''none'' else none %}{{ (1000000 / (kelvin | float)) | int if kelvin is not none and kelvin | float(0) > 0 else 370 }}'
+    effect: '{% set entity = ''light.yeelink_cn_436905718_ceil30_s_2_light'' if has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') else ''light.yeelink_ceil30_3a4b_light'' if has_value(''light.yeelink_ceil30_3a4b_light'') else ''light.living_room_ceiling_light_yeelight'' if has_value(''light.living_room_ceiling_light_yeelight'') else ''none'' %}{{ state_attr(entity, ''effect'') if entity != ''none'' else none }}'
+    effect_list: '{% set entity = ''light.yeelink_cn_436905718_ceil30_s_2_light'' if has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') else ''light.yeelink_ceil30_3a4b_light'' if has_value(''light.yeelink_ceil30_3a4b_light'') else ''light.living_room_ceiling_light_yeelight'' if has_value(''light.living_room_ceiling_light_yeelight'') else ''none'' %}{{ (state_attr(entity, ''effect_list'') or []) if entity != ''none'' else [] }}'
+    supports_transition: '{% set entity = ''light.yeelink_cn_436905718_ceil30_s_2_light'' if has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') else ''light.yeelink_ceil30_3a4b_light'' if has_value(''light.yeelink_ceil30_3a4b_light'') else ''light.living_room_ceiling_light_yeelight'' if has_value(''light.living_room_ceiling_light_yeelight'') else ''none'' %}{{ entity == ''light.living_room_ceiling_light_yeelight'' }}'
+    turn_on:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_436905718_ceil30_s_2_light
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_ceil30_3a4b_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_ceil30_3a4b_light
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.living_room_ceiling_light_yeelight'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.living_room_ceiling_light_yeelight
+          data:
+            transition: '{{ transition | default(0) }}'
+    turn_off:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') }}'
+        sequence:
+        - action: light.turn_off
+          target:
+            entity_id: light.yeelink_cn_436905718_ceil30_s_2_light
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_ceil30_3a4b_light'') }}'
+        sequence:
+        - action: light.turn_off
+          target:
+            entity_id: light.yeelink_ceil30_3a4b_light
+          data:
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.living_room_ceiling_light_yeelight'') }}'
+        sequence:
+        - action: light.turn_off
+          target:
+            entity_id: light.living_room_ceiling_light_yeelight
+          data:
+            transition: '{{ transition | default(0) }}'
+    set_level:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_436905718_ceil30_s_2_light
+          data:
+            brightness: '{{ brightness }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_ceil30_3a4b_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_ceil30_3a4b_light
+          data:
+            brightness: '{{ brightness }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.living_room_ceiling_light_yeelight'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.living_room_ceiling_light_yeelight
+          data:
+            brightness: '{{ brightness }}'
+            transition: '{{ transition | default(0) }}'
+    set_temperature:
+    - if:
+      - condition: template
+        value_template: '{{ has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') }}'
+      then:
+      - if:
+        - condition: template
+          value_template: '{{ brightness is defined and brightness is not none }}'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_436905718_ceil30_s_2_light
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+            brightness: '{{ brightness }}'
+          continue_on_error: true
+        else:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_436905718_ceil30_s_2_light
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+          continue_on_error: true
+      - wait_template: '{{ (has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') and (((state_attr(''light.yeelink_cn_436905718_ceil30_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelink_ceil30_3a4b_light'') and (((state_attr(''light.yeelink_ceil30_3a4b_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.living_room_ceiling_light_yeelight'') and (((state_attr(''light.living_room_ceiling_light_yeelight'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        timeout: 00:00:03
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ (has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') and (((state_attr(''light.yeelink_cn_436905718_ceil30_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelink_ceil30_3a4b_light'') and (((state_attr(''light.yeelink_ceil30_3a4b_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.living_room_ceiling_light_yeelight'') and (((state_attr(''light.living_room_ceiling_light_yeelight'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        then:
+        - stop: Color temperature confirmed
+    - if:
+      - condition: template
+        value_template: '{{ has_value(''light.yeelink_ceil30_3a4b_light'') }}'
+      then:
+      - if:
+        - condition: template
+          value_template: '{{ brightness is defined and brightness is not none }}'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_ceil30_3a4b_light
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+            brightness: '{{ brightness }}'
+          continue_on_error: true
+        else:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_ceil30_3a4b_light
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+          continue_on_error: true
+      - wait_template: '{{ (has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') and (((state_attr(''light.yeelink_cn_436905718_ceil30_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelink_ceil30_3a4b_light'') and (((state_attr(''light.yeelink_ceil30_3a4b_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.living_room_ceiling_light_yeelight'') and (((state_attr(''light.living_room_ceiling_light_yeelight'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        timeout: 00:00:03
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ (has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') and (((state_attr(''light.yeelink_cn_436905718_ceil30_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelink_ceil30_3a4b_light'') and (((state_attr(''light.yeelink_ceil30_3a4b_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.living_room_ceiling_light_yeelight'') and (((state_attr(''light.living_room_ceiling_light_yeelight'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        then:
+        - stop: Color temperature confirmed
+    - if:
+      - condition: template
+        value_template: '{{ has_value(''light.living_room_ceiling_light_yeelight'') }}'
+      then:
+      - if:
+        - condition: template
+          value_template: '{{ brightness is defined and brightness is not none }}'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.living_room_ceiling_light_yeelight
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+            brightness: '{{ brightness }}'
+          continue_on_error: true
+        else:
+        - action: light.turn_on
+          target:
+            entity_id: light.living_room_ceiling_light_yeelight
+          data:
+            color_temp_kelvin: '{{ color_temp_kelvin }}'
+            transition: '{{ transition | default(0) }}'
+          continue_on_error: true
+      - wait_template: '{{ (has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') and (((state_attr(''light.yeelink_cn_436905718_ceil30_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelink_ceil30_3a4b_light'') and (((state_attr(''light.yeelink_ceil30_3a4b_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.living_room_ceiling_light_yeelight'') and (((state_attr(''light.living_room_ceiling_light_yeelight'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        timeout: 00:00:03
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ (has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') and (((state_attr(''light.yeelink_cn_436905718_ceil30_s_2_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.yeelink_ceil30_3a4b_light'') and (((state_attr(''light.yeelink_ceil30_3a4b_light'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) or (has_value(''light.living_room_ceiling_light_yeelight'') and (((state_attr(''light.living_room_ceiling_light_yeelight'', ''color_temp_kelvin'') | float(0)) - (color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0))) | abs) <= 100) }}'
+        then:
+        - stop: Color temperature confirmed
+    - stop: No available light source confirmed the requested color temperature
+      error: true
+    set_effect:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_cn_436905718_ceil30_s_2_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_cn_436905718_ceil30_s_2_light
+          data:
+            effect: '{{ effect }}'
+            brightness: '{{ brightness | default(omit) }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.yeelink_ceil30_3a4b_light'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.yeelink_ceil30_3a4b_light
+          data:
+            effect: '{{ effect }}'
+            brightness: '{{ brightness | default(omit) }}'
+            transition: '{{ transition | default(0) }}'
+      - conditions:
+        - condition: template
+          value_template: '{{ has_value(''light.living_room_ceiling_light_yeelight'') }}'
+        sequence:
+        - action: light.turn_on
+          target:
+            entity_id: light.living_room_ceiling_light_yeelight
+          data:
+            effect: '{{ effect }}'
+            brightness: '{{ brightness | default(omit) }}'
+            transition: '{{ transition | default(0) }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.lock_ultra_silver_battery
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Garden Door Lock Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.garden_door_lock_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
-- sensor:
+    state: '{{ trigger.to_state.state | int }}'
+- trigger:
+  - platform: state
+    entity_id: sensor.garden_door_handle_battery_median
+    not_to:
+    - unknown
+    - unavailable
+    - ''
+  sensor:
   - name: Garden Door Handle Battery
     unit_of_measurement: '%'
     device_class: battery
     state_class: measurement
-    state: '{% set s = states(''sensor.garden_door_handle_battery_median'') %}{{ s | int if s not in [''unknown'', ''unavailable'', ''''] else ''unknown'' }}'
+    state: '{{ trigger.to_state.state | int }}'
 - trigger:
   - platform: state
     entity_id: event.remote_control_4dbd_button_on
@@ -6376,10 +6484,16 @@ template:
     attributes:
       value: '{% set added_device_entities = [''binary_sensor.living_room_door_occupancy_sensor_occupancy'', ''sensor.living_room_door_occupancy_sensor_battery'', ''binary_sensor.living_room_door_xiaomi_home_occupancy_sensor_occupancy'', ''sensor.living_room_door_xiaomi_home_occupancy_sensor_battery'', ''binary_sensor.living_room_tv_occupancy_sensor_occupancy'', ''sensor.living_room_tv_occupancy_sensor_battery'', ''binary_sensor.living_room_tv_xiaomi_home_occupancy_sensor_occupancy'', ''sensor.living_room_tv_xiaomi_home_occupancy_sensor_battery'', ''binary_sensor.living_room_desk_occupancy_sensor_occupancy'', ''sensor.living_room_desk_occupancy_sensor_battery'', ''binary_sensor.living_room_desk_xiaomi_home_occupancy_sensor_occupancy'', ''sensor.living_room_desk_xiaomi_home_occupancy_sensor_battery'', ''binary_sensor.living_room_sofa_occupancy_sensor_occupancy'', ''sensor.living_room_sofa_occupancy_sensor_battery'', ''binary_sensor.living_room_sofa_xiaomi_home_occupancy_sensor_occupancy'', ''sensor.living_room_sofa_xiaomi_home_occupancy_sensor_battery'', ''sensor.living_room_entrance_motion_sensor_battery'', ''sensor.living_room_temperature_sensor_1'', ''sensor.living_room_temperature_sensor_1_battery'', ''sensor.living_room_humidity_sensor_1'', ''sensor.living_room_temperature_sensor_2'', ''sensor.living_room_temperature_sensor_2_battery'', ''sensor.living_room_humidity_sensor_2'', ''sensor.living_room_temperature_sensor'', ''sensor.living_room_east_side_light_sensor'', ''sensor.living_room_east_side_light_sensor_battery'', ''sensor.living_room_light_intensity'', ''sensor.living_room_window_battery'', ''sensor.living_room_sliding_door_battery'', ''sensor.boiler_room_motion_sensor_battery'', ''sensor.living_room_tado_availiabity'', ''binary_sensor.living_room_heating_required'', ''light.living_room_ceiling_light'', ''sensor.garden_door_lock_battery'', ''sensor.garden_door_handle_battery'', ''binary_sensor.living_room_6_key_button_1_single_click'', ''binary_sensor.living_room_6_key_button_2_single_click'', ''binary_sensor.living_room_6_key_button_3_single_click'', ''binary_sensor.living_room_6_key_button_4_single_click'', ''binary_sensor.living_room_6_key_button_5_single_click'', ''binary_sensor.living_room_6_key_button_6_single_click'', ''binary_sensor.living_room_6_key_button_1_long_press'', ''binary_sensor.living_room_6_key_button_2_long_press'', ''binary_sensor.living_room_6_key_button_3_long_press'', ''binary_sensor.living_room_6_key_button_4_long_press'', ''binary_sensor.living_room_6_key_button_5_long_press'', ''binary_sensor.living_room_6_key_button_6_long_press'', ''binary_sensor.living_room_entrance_motion_sensor_motion'', ''binary_sensor.living_room_window'', ''binary_sensor.living_room_sliding_door'', ''binary_sensor.boiler_room_motion_sensor_motion'', ''binary_sensor.garden_door_handle'', ''switch.living_room_wall_switch'', ''switch.living_room_gateway_power'', ''cover.living_room_curtain_1'', ''cover.living_room_curtain_2'', ''lock.garden_door_lock'', ''lock.garden_door_lock_bluetooth'', ''light.boiler_room_light'', ''light.living_room_floor_light_1'', ''light.living_room_3_head_lamp_1'', ''light.living_room_3_head_lamp_2'', ''light.living_room_3_head_lamp_3'', ''light.living_room_floor_light_2''] %}{% set temperature_entities = [''sensor.living_room_temperature_sensor_1'', ''sensor.living_room_temperature_sensor_2'', ''sensor.living_room_temperature_sensor''] %}{% set unavailable_states = [''unavailable'', ''unknown'', ''none'', ''''] %}{% set ns = namespace(entities=[]) %}{% for entity in added_device_entities %}{% set entity_state = states(entity) %}{% if entity_state in unavailable_states or (entity in temperature_entities and is_number(entity_state) and (as_timestamp(now()) - as_timestamp(states[entity].last_changed)) >= 10800) %}{% set ns.entities = ns.entities + [entity] %}{% endif %}{% endfor %}{{ ns.entities | join(''\n'') }}'
 
-        '' +device %} {% endif %}{% endfor %}{{ns.unavail_devices}}'
 - binary_sensor:
   - name: Living Room Low Battery
     state: '{% set state = states("sensor.living_room_min_battery") %} {% if state == "unavailable" or state == "unknown" or int(state) > 20 %} off {% else%} on {% endif %}'
+- sensor:
+  - name: Living Room Dashboard Summary
+    state: "{% set unavailable_states = ['unknown', 'unavailable', 'none', ''] %}{% set temp = states('sensor.living_room_temperature_sensor') %}{% if temp not in unavailable_states %}{{ temp }}\xB0C {% endif %}{% set motion = 'group.living_room_motion_group' %}{% if is_state(motion, 'on') %}\U0001F64B\U0001F3FB{% else %}\U0001F9B6\U0001F3FB{% endif %} {{ ((as_timestamp(now()) - as_timestamp(states[motion].last_changed)) | int) | timestamp_custom('%H:%M', false) }}"
+    attributes:
+      temperature: '{{ states(''sensor.living_room_temperature_sensor'') }}'
+      motion_state: '{{ states(''group.living_room_motion_group'') }}'
+      motion_last_changed: '{{ states[''group.living_room_motion_group''].last_changed }}'
 binary_sensor:
 - platform: group
   name: Living Room Entrance Motion Sensor Motion
@@ -6428,9 +6542,6 @@ light:
   - light.living_room_3_head_lamp_1
   - light.living_room_3_head_lamp_2
   - light.living_room_3_head_lamp_3
-- platform: group
-  name: Living Room Ceiling Light
-  entities: light.yeelink_cn_436905718_ceil30_s_2_light
 group:
   living_room_occupancy_group:
     name: Living Room Occupancy Group
@@ -6468,7 +6579,6 @@ group:
   living_room_light_group:
     name: Living Room Light Group
     entities:
-    - switch.living_room_floor_light_3
     - light.living_room_floor_light_1
     - light.living_room_floor_light_2
     - light.living_room_ceiling_light
@@ -6519,21 +6629,16 @@ group:
     - binary_sensor.living_room_heating_required
     - input_boolean.ceiling_light_control_intense_light_summer_living_room
     - input_boolean.lamp_control_intense_light_summer_living_room
-    - input_boolean.led_control_intense_light_summer_living_room
     - input_boolean.curtain_control_intense_light_summer_living_room
     - input_boolean.ceiling_light_control_moderate_light_outdoor_living_room
     - input_boolean.lamp_control_moderate_light_outdoor_living_room
-    - input_boolean.led_control_moderate_light_outdoor_living_room
     - input_boolean.curtain_control_moderate_light_outdoor_living_room
     - input_boolean.ceiling_light_control_low_light_outdoor_living_room
     - input_boolean.lamp_control_low_light_outdoor_living_room
-    - input_boolean.led_control_low_light_outdoor_living_room
     - input_boolean.curtain_control_low_light_outdoor_living_room
     - input_boolean.ceiling_light_control_sleep_mode_living_room
     - input_boolean.lamp_control_sleep_mode_living_room
-    - input_boolean.led_control_sleep_mode_living_room
     - input_boolean.curtain_control_sleep_mode_living_room
-    - automation.zlb_lr_flex_wall_switch_on_postion_1_automatically_turn_on_the_wall_switch_back_when_turned_off_living_room
     - automation.zh_lr_set_radiator_valve_target_temperature_based_on_external_sensor_temperature_difference_living_room
     - automation.zr_lr_reconnect_ceiling_light_when_unavailable_living_room
     - automation.zlb_lr_6_key_button_remote_living_room
@@ -6548,6 +6653,7 @@ group:
     - automation.zlb_lr_eight_key_knob_control_living_room
     - automation.zl_lr_applies_different_scenes_based_on_scene_selections_state_execution_living_room
     - automation.zm_lr_sonos_pause_playing_after_people_left_living_room
+    - automation.zlb_lr_wall_switch_single_press_toggle_ceiling_light_living_room
     - automation.zlb_lr_wall_switch_double_click_leave_room_and_turn_off_everything_living_room
     - automation.zoc_lr_occupancy_update_living_room
     - automation.zoc_lr_occupancy_override_and_sync_to_timer_living_room

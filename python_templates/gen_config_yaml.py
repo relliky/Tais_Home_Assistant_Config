@@ -555,6 +555,73 @@ class RoomBase:
         })
       return [{"choose": choices}]
 
+    def temperature_action():
+      target_kelvin = (
+        "color_temp_kelvin | default(1000000 / (color_temp | float(1)), true) | float(0)"
+      )
+
+      def source_matches_target(entity):
+        return (
+          "(has_value('" + entity + "') and "
+          "(((state_attr('" + entity + "', 'color_temp_kelvin') | float(0)) - "
+          "(" + target_kelvin + ")) | abs) <= 100)"
+        )
+
+      confirmation_template = "{{ " + " or ".join(
+        source_matches_target(entity) for entity in entities
+      ) + " }}"
+      data = {
+        "color_temp_kelvin": "{{ color_temp_kelvin }}",
+        "transition": "{{ transition | default(0) }}",
+      }
+      data_with_brightness = data.copy()
+      data_with_brightness["brightness"] = "{{ brightness }}"
+      actions = []
+      for entity in entities:
+        actions.append({
+          "if": [{
+            "condition": "template",
+            "value_template": "{{ has_value('" + entity + "') }}",
+          }],
+          "then": [
+            {
+              "if": [{
+                "condition": "template",
+                "value_template": "{{ brightness is defined and brightness is not none }}",
+              }],
+              "then": [{
+                "action": "light.turn_on",
+                "target": {"entity_id": entity},
+                "data": data_with_brightness.copy(),
+                "continue_on_error": True,
+              }],
+              "else": [{
+                "action": "light.turn_on",
+                "target": {"entity_id": entity},
+                "data": data.copy(),
+                "continue_on_error": True,
+              }],
+            },
+            {
+              "wait_template": confirmation_template,
+              "timeout": "00:00:03",
+              "continue_on_timeout": True,
+            },
+            {
+              "if": [{
+                "condition": "template",
+                "value_template": confirmation_template,
+              }],
+              "then": [{"stop": "Color temperature confirmed"}],
+            },
+          ],
+        })
+      actions.append({
+        "stop": "No available light source confirmed the requested color temperature",
+        "error": True,
+      })
+      return actions
+
     self.template_list += [
       {
         "light": [
@@ -599,11 +666,7 @@ class RoomBase:
               "brightness": "{{ brightness }}",
               "transition": "{{ transition | default(0) }}",
             }),
-            "set_temperature": routed_action("light.turn_on", {
-              "color_temp_kelvin": "{{ color_temp_kelvin }}",
-              "brightness": "{{ brightness | default(omit) }}",
-              "transition": "{{ transition | default(0) }}",
-            }),
+            "set_temperature": temperature_action(),
             "set_effect": routed_action("light.turn_on", {
               "effect": "{{ effect }}",
               "brightness": "{{ brightness | default(omit) }}",
@@ -825,7 +888,7 @@ class RoomBase:
     name_postfix   = ' ' + postfix if postfix != None else ''
 
     # 0 padding mac address to 64-bit for Zigbee device
-    if re.match("^0x[A-Fa-f0-9]*$", mac):
+    if isinstance(mac, str) and re.match("^0x[A-Fa-f0-9]*$", mac):
       mac_in_decimal = int(mac, 16) # convert hexadecimal to decimal
       mac = "0x{:0>16x}".format(mac_in_decimal) # format hexadecimal with 0 padding to 16 characters (64-bit)
 
@@ -1588,6 +1651,15 @@ class RoomBase:
     # Generic Light
     # Mijia BLE Lights, MJDP09YL
     ###################################################################################################
+    elif model == "Priority Failover Light":
+      if not isinstance(mac, list) or not mac or any(
+        not isinstance(entity, str) or not entity.startswith("light.")
+        for entity in mac
+      ):
+        raise TypeError("Priority Failover Light requires a non-empty list of light entity IDs")
+
+      self.add_priority_failover_light(name + name_postfix, mac)
+
     elif((model == "Generic Light"                                                                    ) or \
          (model == "TRADFRI LED Bulb GU10 400 Lumen, Dimmable, White spectrum" and integration == 'Z2M')):
 
@@ -2314,6 +2386,9 @@ class RoomBase:
       self.event_list,
       self.light_list,
     )
+    self.temperature_sensor_entities = unavailable_entity_builder.collect_temperature_sensor_entities(
+      self.template_list
+    )
 
     # debug
     #yaml_string = yaml.dump(self.added_device_entities, sort_keys=False)
@@ -2371,9 +2446,6 @@ class RoomBase:
     card = {}
 
     # Set up card_type based on entity_type
-    self.temperature_sensor_entities = unavailable_entity_builder.collect_temperature_sensor_entities(
-      self.template_list
-    )
     if card_type is None:
       card_type = dashboard_entity_cards.infer_entity_card_type(entity)
 
@@ -3633,6 +3705,7 @@ class RoomBase:
               self.curtains,
               95,
               100,
+              comparison="below",
             )
 
           else:
