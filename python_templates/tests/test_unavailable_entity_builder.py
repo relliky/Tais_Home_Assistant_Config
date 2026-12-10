@@ -56,6 +56,85 @@ class UnavailableEntityBuilderTest(unittest.TestCase):
             ],
         )
 
+    def test_collect_temperature_sensor_entities(self):
+        entities = unavailable_entity_builder.collect_temperature_sensor_entities(
+            [
+                {
+                    "sensor": [
+                        {
+                            "name": "Study Temperature Sensor",
+                            "unit_of_measurement": "°C",
+                        },
+                        {
+                            "name": "Living Room Temperature Sensor 1",
+                            "unit_of_measurement": "°C",
+                        },
+                        {
+                            "name": "Kitchen Probe",
+                            "unit_of_measurement": "°C",
+                            "device_class": "temperature",
+                        },
+                        {
+                            "name": "Kitchen Tado Availability",
+                            "unit_of_measurement": "°C",
+                        },
+                        {
+                            "name": "Study Humidity Sensor",
+                            "unit_of_measurement": "%",
+                        },
+                    ],
+                    "configured": True,
+                },
+                {
+                    "sensor": [
+                        {
+                            "name": "Disabled Temperature Sensor",
+                            "unit_of_measurement": "°C",
+                        },
+                    ],
+                    "configured": False,
+                },
+            ]
+        )
+
+        self.assertEqual(
+            entities,
+            [
+                "sensor.study_temperature_sensor",
+                "sensor.living_room_temperature_sensor_1",
+                "sensor.kitchen_probe",
+            ],
+        )
+
+    def test_unavailable_templates_flag_only_stale_numeric_temperature_values(self):
+        added_entities = [
+            "sensor.study_temperature_sensor",
+            "sensor.study_temperature_sensor_battery",
+            "switch.study_wall_switch",
+        ]
+        temperature_entities = ["sensor.study_temperature_sensor"]
+
+        state_template = unavailable_entity_builder.build_unavailable_entities_template(
+            added_entities,
+            temperature_entities,
+        )
+        value_template = unavailable_entity_builder.build_unavailable_entities_template(
+            added_entities,
+            temperature_entities,
+            attribute=True,
+        )
+
+        for template in [state_template, value_template]:
+            with self.subTest(template=template):
+                self.assertIn("is_number(entity_state)", template)
+                self.assertIn("states[entity].last_changed", template)
+                self.assertIn("as_timestamp(now())", template)
+                self.assertIn(">= 10800", template)
+                self.assertIn("entity_state in unavailable_states", template)
+
+        self.assertIn("{% if ns.entities %}on{% else %}off{% endif %}", state_template)
+        self.assertIn("{{ ns.entities | join('\\n') }}", value_template)
+
 
 if __name__ == "__main__":
     unittest.main()

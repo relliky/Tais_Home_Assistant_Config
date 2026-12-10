@@ -2326,31 +2326,16 @@ class RoomBase:
         "binary_sensor": [
           {
             "name": self.getNameFromEntity(self.unavailable_entity),
-            "state":
-                "{% set added_device_entities =  " + str(self.added_device_entities) + " %}" + \
-                "{% set ns = namespace() %}" + \
-                "{% set ns.num_unavail_devices = 0 %}" + \
-                "{% for device in added_device_entities %}" + \
-                "   {% if states(device) in ['unavailable', 'unknown', 'none'] %}" + \
-                "      {% set ns.num_unavail_devices = ns.num_unavail_devices + 1 %}" + \
-                "   {% endif %}" + \
-                "{% endfor %}" + \
-                "{% if ns.num_unavail_devices > 0%}" + \
-                "  on  "     + \
-                "{% else %}" + \
-                "  off "     + \
-                "{% endif %}",
+            "state": unavailable_entity_builder.build_unavailable_entities_template(
+              self.added_device_entities,
+              self.temperature_sensor_entities,
+            ),
             "attributes":
-              {"value":
-                      "{% set added_device_entities =  " + str(self.added_device_entities) + " %}" + \
-                      "{% set ns = namespace() %}" + \
-                      "{% set ns.unavail_devices = '' %}" + \
-                      "{% for device in added_device_entities %}" + \
-                      "   {% if states(device) in ['unavailable', 'unknown', 'none'] %}" + \
-                      "   {% set ns.unavail_devices = ns.unavail_devices + '\n' +device %}" + \
-                      " {% endif %}" + \
-                      "{% endfor %}" + \
-                      "{{ns.unavail_devices}}"
+              {"value": unavailable_entity_builder.build_unavailable_entities_template(
+                self.added_device_entities,
+                self.temperature_sensor_entities,
+                attribute=True,
+              )
                 #      "{{ expand(added_device_entities) | " + \
                 #      "selectattr('state', 'in', ['unavailable', 'unknown', 'none']) | " + \
                 #      "map(attribute='entity_id') | " + \
@@ -2386,6 +2371,9 @@ class RoomBase:
     card = {}
 
     # Set up card_type based on entity_type
+    self.temperature_sensor_entities = unavailable_entity_builder.collect_temperature_sensor_entities(
+      self.template_list
+    )
     if card_type is None:
       card_type = dashboard_entity_cards.infer_entity_card_type(entity)
 

@@ -369,9 +369,9 @@ climate: []
 template:
 - binary_sensor:
   - name: Whole Home Unavailable Entities
-    state: '{% set added_device_entities =  [] %}{% set ns = namespace() %}{% set ns.num_unavail_devices = 0 %}{% for device in added_device_entities %}   {% if states(device) in [''unavailable'', ''unknown'', ''none''] %}      {% set ns.num_unavail_devices = ns.num_unavail_devices + 1 %}   {% endif %}{% endfor %}{% if ns.num_unavail_devices > 0%}  on  {% else %}  off {% endif %}'
+    state: '{% set added_device_entities = [] %}{% set temperature_entities = [] %}{% set unavailable_states = [''unavailable'', ''unknown'', ''none'', ''''] %}{% set ns = namespace(entities=[]) %}{% for entity in added_device_entities %}{% set entity_state = states(entity) %}{% if entity_state in unavailable_states or (entity in temperature_entities and is_number(entity_state) and (as_timestamp(now()) - as_timestamp(states[entity].last_changed)) >= 10800) %}{% set ns.entities = ns.entities + [entity] %}{% endif %}{% endfor %}{% if ns.entities %}on{% else %}off{% endif %}'
     attributes:
-      value: '{% set added_device_entities =  [] %}{% set ns = namespace() %}{% set ns.unavail_devices = '''' %}{% for device in added_device_entities %}   {% if states(device) in [''unavailable'', ''unknown'', ''none''] %}   {% set ns.unavail_devices = ns.unavail_devices + ''
+      value: '{% set added_device_entities = [] %}{% set temperature_entities = [] %}{% set unavailable_states = [''unavailable'', ''unknown'', ''none'', ''''] %}{% set ns = namespace(entities=[]) %}{% for entity in added_device_entities %}{% set entity_state = states(entity) %}{% if entity_state in unavailable_states or (entity in temperature_entities and is_number(entity_state) and (as_timestamp(now()) - as_timestamp(states[entity].last_changed)) >= 10800) %}{% set ns.entities = ns.entities + [entity] %}{% endif %}{% endfor %}{{ ns.entities | join(''\n'') }}'
 
         '' +device %} {% endif %}{% endfor %}{{ns.unavail_devices}}'
 - binary_sensor:
