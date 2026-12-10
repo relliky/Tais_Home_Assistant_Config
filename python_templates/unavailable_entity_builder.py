@@ -29,6 +29,8 @@ def collect_added_device_entities(
         if isinstance(entity_data_list, list) and configured:
           for entity_data in entity_data_list:
             entity_name = entity_data["name"].strip().replace(" ", "_").replace("-", "_").lower()
+            if entity_type == "sensor" and re.search(r"(?:^|_)wall_button(?:_\d+)?$", entity_name):
+              continue
             formatted_entity_id = f"{entity_type}.{entity_name}"
             added_device_entities.append(formatted_entity_id)
 

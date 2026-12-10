@@ -17,9 +17,13 @@ class UnavailableEntityBuilderTest(unittest.TestCase):
                 {
                     "sensor": [
                         {"name": "Master Temperature"},
+                        {"name": "Kitchen Wall Button"},
+                        {"name": "Master Room Wall Button 2"},
+                        {"name": "Kitchen Wall Button Battery"},
                     ],
                     "binary_sensor": [
                         {"name": "Master Motion"},
+                        {"name": "Kitchen Wall Button Single Click"},
                     ],
                     "trigger": [{"platform": "state"}],
                     "configured": True,
@@ -46,7 +50,9 @@ class UnavailableEntityBuilderTest(unittest.TestCase):
             entities,
             [
                 "sensor.master_temperature",
+                "sensor.kitchen_wall_button_battery",
                 "binary_sensor.master_motion",
+                "binary_sensor.kitchen_wall_button_single_click",
                 "binary_sensor.room_occupancy",
                 "switch.fan_switch",
                 "cover.main_cover",
